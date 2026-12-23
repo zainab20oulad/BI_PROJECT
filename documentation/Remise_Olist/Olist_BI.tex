@@ -1,0 +1,283 @@
+% Compilation : XeLaTeX (deux passes) ou Tectonic. Images dans le même dossier.
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec,graphicx,geometry,booktabs,tabularx,fancyhdr,xcolor,tikz,hyperref}
+\usepackage[french]{babel}
+\geometry{left=19mm,right=19mm,top=21mm,bottom=20mm,headheight=15pt,headsep=16pt,footskip=28pt}
+\IfFontExistsTF{Cambria}{\setmainfont{Cambria}}{\setmainfont{TeX Gyre Pagella}}
+\IfFontExistsTF{Calibri}{\setsansfont{Calibri}}{\setsansfont{TeX Gyre Heros}}
+\definecolor{navy}{HTML}{183658}
+\definecolor{teal}{HTML}{006863}
+\definecolor{ink}{HTML}{1B2838}
+\definecolor{muted}{HTML}{455D73}
+\definecolor{edge}{HTML}{ACBFCC}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=navy,pdftitle={Conception et mise en œuvre d’une solution décisionnelle pour la place de marché Olist},pdfauthor={Zainab OULAD DAHMAN, Lamia SARKIK, Malak KHOUMAIS}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{navy}\bfseries ENSA Tétouan\enspace\textcolor{edge}{/}\enspace Informatique décisionnelle}
+\fancyhead[R]{\sffamily\small\color{muted}Projet Olist\enspace ·\enspace 2026–2027}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{edge}\leaders\hrule height .5pt\hfill}}
+\newcommand{\refpage}{}
+\fancyfoot[L]{\sffamily\fontsize{9.2}{11}\selectfont\color{muted}\refpage}
+\fancyfoot[R]{\sffamily\small\bfseries\color{navy}\thepage\enspace/\enspace 8}
+\renewcommand{\footrulewidth}{.35pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{1.5em}
+\newcommand{\corps}{\fontsize{11.5}{14.4}\selectfont}
+\newcommand{\titre}[3]{\clearpage\renewcommand{\refpage}{#3}\pdfbookmark[1]{#1. #2}{s#1}%
+{\sffamily\bfseries\fontsize{20}{23}\selectfont\color{navy}\textcolor{teal}{#1.}\enspace #2\par}\vspace{2pt}\corps}
+\newcommand{\st}[1]{\par\addvspace{8pt}{\sffamily\bfseries\color{teal}\fontsize{13.5}{15.5}\selectfont #1\par}\nobreak}
+\newcommand{\leg}[2]{\par{\sffamily\color{muted}\fontsize{9.8}{11.5}\selectfont\textcolor{navy}{\bfseries Figure #1.}\enspace #2\par}}
+\newcommand{\tab}[2]{\par\addvspace{7pt}{\sffamily\fontsize{10.5}{12.5}\selectfont\color{navy}\textbf{Tableau #1.}\enspace #2\par}\nobreak}
+\newcommand{\tbl}{\sffamily\fontsize{10.8}{12.8}\selectfont\renewcommand{\arraystretch}{1.15}\setlength{\tabcolsep}{5pt}}
+\newcommand{\ph}[2]{\par\noindent\makebox[\linewidth][c]{\includegraphics[width=#1]{#2}}\par}
+\newcommand{\id}[1]{{\sffamily\textcolor{navy}{#1}}}
+\newcommand{\rs}{\,R\$}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\hcell}[1]{\textbf{\color{navy}#1}}
+\raggedbottom
+\begin{document}\color{ink}
+\thispagestyle{empty}
+\begin{center}
+\vspace*{3mm}
+\includegraphics[width=63mm]{ensa.png}\par
+\vspace{5mm}
+{\sffamily\bfseries\fontsize{17}{20}\selectfont\color{navy}École Nationale des Sciences Appliquées de Tétouan\par}
+\vspace{3mm}
+{\sffamily\fontsize{12.2}{17}\selectfont
+\textbf{Filière}\quad Sciences des Données, Big Data et Intelligence Artificielle\\
+\textbf{Module}\quad Informatique décisionnelle\par}
+\vfill
+{\sffamily\bfseries\color{teal}\addfontfeatures{LetterSpace=9} RAPPORT DE PROJET\par}
+\vspace{5mm}
+{\color{navy}\bfseries\fontsize{25}{30}\selectfont
+Conception et mise en œuvre\\
+d’une solution décisionnelle pour\\
+la place de marché Olist\par}
+\vspace{5mm}
+{\sffamily\color{muted}\fontsize{15}{19}\selectfont Analyse des performances commerciales,\\logistiques et de la satisfaction client\par}
+\vfill
+\begin{minipage}{0.83\linewidth}
+{\color{edge}\hrule height .7pt}\vspace{6mm}
+\begin{minipage}[t]{.61\linewidth}\raggedright\sffamily\fontsize{13}{19}\selectfont
+{\bfseries\color{teal}Réalisé par}\\[4pt]
+OULAD DAHMAN Zainab\\SARKIK Lamia\\KHOUMAIS Malak
+\end{minipage}\begin{minipage}[t]{.39\linewidth}\raggedleft\sffamily\fontsize{13}{19}\selectfont
+{\bfseries\color{teal}Encadré par}\\[4pt]N. EL AYAT
+\end{minipage}
+\end{minipage}
+\vfill
+{\sffamily\color{navy}\large Année universitaire 2026–2027\par}
+\end{center}
+
+\titre{1}{Introduction générale et qualité des données}{Olist, \href{https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce}{\textit{Brazilian E-Commerce Public Dataset}}, Kaggle.\quad 01\_data\_exploration.ipynb et etl.sql.}
+\st{1.1\quad Contexte et problématique}
+Une vente en ligne laisse plusieurs traces. Le vendeur enregistre les articles, le prestataire de paiement les règlements et le transporteur les étapes de livraison. Le client, lui, évalue généralement la commande dans son ensemble. L’informatique décisionnelle permet de réunir ces informations dans un même cadre de décision. Pour rapprocher la performance commerciale et la qualité du service, il faut donc déterminer ce que représente chaque observation avant de calculer un indicateur.
+
+Au Brésil, Olist permet à de petits vendeurs de proposer leurs produits sur de grandes plateformes de commerce électronique. Elle coordonne les échanges entre vendeurs, acheteurs et transporteurs sans détenir les stocks. Nous avons conçu un système décisionnel pour répondre aux quatre questions de la direction.
+
+Comment évoluent le chiffre d’affaires et le panier moyen selon les catégories et les régions ? Quels territoires connaissent le plus de retards ? Comment les notes varient-elles avec la ponctualité ? Enfin, quels vendeurs réalisent le plus de ventes et lesquels nécessitent un suivi ?
+
+\st{1.2\quad Démarche et articulation des neuf sources}
+Nous avons exploré les fichiers CSV avec Python et pandas, puis construit et alimenté un entrepôt PostgreSQL. Les requêtes SQL ont fourni les résultats de référence pour les mesures DAX et les tableaux de bord Power BI. En complément, nous avons utilisé scikit-learn pour étudier la possibilité de prioriser les contacts du service client à la livraison.
+
+Les \textbf{99\,441 commandes} observées du 4 septembre 2016 au 17 octobre 2018 relient les clients aux articles, aux paiements et aux avis. Chaque article référence un produit et un vendeur. Le dictionnaire de traduction complète les catégories de produits. Le neuvième fichier, consacré à la géolocalisation, peut contenir plusieurs lignes par préfixe postal. Pour éviter de multiplier les ventes, nous avons construit les territoires à partir des adresses des clients et des vendeurs.
+
+L’exploration a porté sur les types, les valeurs manquantes, l’unicité des clés et les correspondances entre fichiers. Elle a révélé 261\,831 répétitions exactes dans la géolocalisation. Nous avons aussi croisé les statuts avec les dates. Huit commandes déclarées livrées n’ont pas de date de livraison et six commandes annulées en ont une. Le statut seul ne suffit donc pas pour calculer les délais.
+
+\st{1.3\quad Anomalies et périmètres de calcul}
+\tab{1}{Principales anomalies observées et règles appliquées lors du chargement}
+{\tbl\begin{tabularx}{\linewidth}{@{}l r Y@{}}\toprule
+\hcell{Anomalie} & \hcell{Nombre} & \hcell{Traitement}\\\midrule
+Date de livraison absente & 2\,965 & Conserver le statut et exclure les délais incalculables.\\
+Commande sans article & 775 & La conserver pour les analyses de statut.\\
+Produit sans catégorie & 610 & Utiliser la catégorie « Unknown ».\\
+Traduction absente & 13 & Conserver le libellé portugais.\\
+Plusieurs avis par commande & 547 & Retenir la dernière réponse valide.\\
+Paiement différent du prix avec port & 576 & Signaler l’écart au centime sans rejeter la vente.\\
+Paiement et prix non comparables & 776 & Distinguer une valeur absente d’un montant nul.\\
+\bottomrule\end{tabularx}\par}
+\smallskip
+Une exclusion systématique aurait déformé le diagnostic. Parmi les 775 commandes sans article, 164 sont annulées. Les supprimer aurait fait disparaître plus du quart des 625 annulations. Nous déterminons donc l’admissibilité d’une commande séparément pour chaque indicateur.
+
+\titre{2}{Modélisation décisionnelle}{Schéma physique et règles de gestion\enspace ·\enspace modeling/Olist.drawio et sql/creation.sql.}
+\st{2.1\quad Processus de vente et choix du grain}
+Une ligne par commande facilite l’étude des délais, mais masque la répartition du panier entre vendeurs et catégories. Dans l’étoile physique PostgreSQL, \textbf{une ligne de \id{dw.fact\_sales} représente un article dans une commande.} Les 112\,650 articles relèvent de 98\,666 commandes.
+
+\ph{\linewidth}{star.pdf}
+\leg{1}{Étoile des ventes issue du schéma Draw.io. Les champs CMD décrivent la commande entière.}
+
+\st{2.2\quad Clés et dimensions à rôles multiples}
+La clé primaire technique \id{sales\_key} identifie la ligne. La contrainte d’unicité sur le couple \id{(order\_id, order\_item\_id)} empêche un double chargement du même article. Onze clés étrangères référencent les clés de substitution des six dimensions. Le client, le vendeur, le produit et le statut décrivent la transaction. Pour reconnaître une même personne entre achats, nous utilisons \id{customer\_unique\_id}, car \id{customer\_id} change à chaque commande.
+
+Une seule dimension de date sert à l’achat, à l’approbation, à la remise au transporteur, à la livraison et à l’échéance estimée. Deux clés géographiques distinguent la destination du client et l’implantation du vendeur.
+
+\st{2.3\quad Additivité et prévention des doubles comptes}
+Le prix et le port sont additifs par article. Les notes, délais, moyennes, taux et dénombrements distincts sont non additifs. Une mesure semi-additive, comme un stock, se somme entre sites mais pas entre dates. Ce modèle de transactions n’en contient pas.
+
+Avec une ligne par commande, même sans article, \id{dw.v\_orders} évite de répéter une note pour chaque article. La vue \id{dw.v\_order\_sellers} regroupe les articles par couple commande–vendeur. Dans Power BI, les ventes et les commandes deviennent deux tables de faits partageant des dimensions, ce qui forme une constellation.
+
+\titre{3}{Architecture ETL et validation de l’entrepôt}{Chaîne PostgreSQL\enspace ·\enspace creation.sql, etl.sql, validation.sql et Audit\_technique.md.}
+\st{3.1\quad Organisation des flux}
+Séparer les sources, la préparation et les résultats permet de retrouver les lignes à l’origine d’un écart. Le script \id{creation.sql} définit les objets. Le script \id{etl.sql}, exécuté avec \id{psql}, recharge les sources et alimente l’entrepôt dans une transaction.
+
+\begin{center}
+\begin{tikzpicture}[x=.97mm,y=1mm,>=stealth,box/.style={draw=edge,fill=blue!2,line width=.6pt,inner sep=1.2mm,minimum height=17mm,align=center,font=\sffamily\fontsize{10.4}{12}\selectfont},flow/.style={->,line width=.85pt,draw=teal}]
+\node[box,text width=22mm] (csv) at (0,0) {\textbf{9 fichiers CSV}\\Données brutes};
+\node[box,text width=24mm] (src) at (35,0) {\textbf{src}\\Texte et rang\\dans le fichier};
+\node[box,text width=35mm] (st) at (76,0) {\textbf{staging}\\Types, commandes\\et contrôles};
+\node[box,text width=47mm] (dw) at (129,0) {\textbf{dw}\\Dimensions, faits\\et vues analytiques};
+\node[box,text width=35mm,fill=teal!5] (log) at (76,-30) {\textbf{Suivi des lots}\\Rejets et journal\\de qualité};
+\node[box,text width=47mm,fill=teal!5] (bi) at (129,-30) {\textbf{Power BI}\\Indicateurs, analyses\\et priorités de suivi};
+\node[box,text width=48mm,fill=teal!5] (py) at (13,-30) {\textbf{Python et scikit-learn}\\Extraction des commandes\\et calcul des scores};
+\draw[flow](csv)--(src);\draw[flow](src)--(st);\draw[flow](st)--(dw);
+\draw[flow](st)--(log);\draw[flow](dw)--(bi);
+\draw[<->,line width=.8pt,draw=teal] (py.south)--(13,-45)--(161,-45)--(161,0)--(dw.east);
+\node[fill=white,text=teal,font=\sffamily\small] at (83,-45) {Lecture SQL et retour des scores dans dw};
+\end{tikzpicture}
+\end{center}
+\leg{2}{Flux principaux de chargement, de restitution et de réintégration des prédictions.}
+
+\st{3.2\quad Transformations et gestion des exceptions}
+Dans \id{src}, nous chargeons les valeurs en texte et conservons le rang de chaque ligne. La préparation convertit les horodatages et les montants. Dans \id{staging}, les paiements sont totalisés par commande avant tout rapprochement avec les articles. Sinon, deux paiements pour trois articles produiraient six lignes et doubleraient le chiffre d’affaires.
+
+Nous privilégions la dernière réponse valide pour retenir l’opinion enregistrée la plus récente. En cas d’égalité, l’identifiant de l’avis puis le rang dans le fichier départagent les lignes. Les catégories sont traduites en anglais quand une correspondance existe. Nous générons les clés des dimensions avant de les affecter aux ventes dans \id{dw}.
+
+Le délai correspond à la date de livraison moins la date d’achat, en jours calendaires. L’écart à la promesse correspond à la livraison moins la date estimée. Seul un écart positif indique un retard. Nous laissons à \id{NULL} les 1\,359 durées de préparation et les 23 durées de transport négatives. Nous isolons les lignes invalides dans \mbox{\id{staging.rejected\_records}} avec le motif du rejet, par exemple une commande introuvable pour un article.
+
+\st{3.3\quad Rapprochements et reproductibilité}
+\tab{2}{Résultats du chargement sur une base PostgreSQL 19 initialement vide}
+{\tbl\begin{tabularx}{\linewidth}{@{}Y r r r@{}}\toprule
+\hcell{Contrôle} & \hcell{Source} & \hcell{Entrepôt} & \hcell{Rejets ou écart}\\\midrule
+Commandes & 99\,441 & 99\,441 & 0 rejet\\
+Articles & 112\,650 & 112\,650 & 0 rejet\\
+Somme des prix hors port & 13\,591\,643,70\rs & 13\,591\,643,70\rs & 0,00\rs\\
+\bottomrule\end{tabularx}\par}
+\smallskip
+Pour chaque flux, le nombre de lignes lues égale celui des lignes chargées plus les rejets. Les 11 clés étrangères sont en place et aucune clé de commande ne reste sans correspondance. Les 6 contrôles de structure et les 20 contrôles de cohérence ont donné les mêmes résultats au second chargement, qui a également conservé les 14\,139 scores publiés.
+
+\titre{4}{Analyse SQL et indicateurs de performance}{Dictionnaire Olist\_KPI et requêtes A01 à A09 de sql/analyse.sql.\quad R\$ désigne le réal brésilien.}
+Les expressions de table communes (CTE) préparent les montants et les effectifs au niveau requis. Nous recalculons chaque taux à partir de son numérateur et de son dénominateur. Ainsi, la moyenne simple des taux des États ne se substitue jamais au taux national.
+
+\tab{3}{Indicateurs de référence sur l’ensemble des données, tous statuts sauf mention contraire}
+{\tbl\begin{tabularx}{\linewidth}{@{}l Y r@{}}\toprule
+\hcell{Indicateur} & \hcell{Définition et population} & \hcell{Résultat}\\\midrule
+Chiffre d’affaires (CA) & Somme des prix des articles, hors port & 13\,591\,643,70\rs\\
+Commandes & Identifiants distincts, avec ou sans article & 99\,441\\
+Panier moyen & CA / 98\,666 commandes avec article & 137,75\rs\\
+Délai moyen & De l’achat à la livraison, durées valides & 12,50 jours\\
+Taux de retard & 6\,534 retards / 96\,470 livraisons évaluables & 6,77\,\%\\
+Note moyenne & Une note par commande évaluée, soit 98\,673 & 4,09/5\\
+Mécontentement & 14\,494 notes de 1 ou 2 / 98\,673 notes & 14,69\,\%\\
+Vendeurs à surveiller & Moyenne sous 3/5 et au moins 20 commandes & 7 sur 818\\
+\bottomrule\end{tabularx}\par}
+
+\st{4.1\quad Performance commerciale}
+Le CA mesure ici la valeur des marchandises commandées, distincte des règlements encaissés et des commissions d’Olist. De janvier à juillet, il passe de \textbf{2,54 millions de R\$ en 2017 à 6,53 millions en 2018}. Les commandes avec article passent de 18\,400 à 47\,322, tandis que le panier moyen varie à peine, de 137,99 à 138,02\rs. La croissance vient donc essentiellement du volume.
+
+La fonction \id{LAG} compare chaque mois au précédent. En novembre 2017, le CA progresse de 52,10\,\% malgré une baisse du panier de 6,75\,\%. Sur toute la période, la catégorie santé et beauté domine en valeur (9,26\,\% du CA), devant les montres et cadeaux (8,87\,\%), dont le panier est pourtant plus élevé (214,26 contre 142,45\rs).
+
+Les sous-totaux par État et catégorie obtenus avec \id{ROLLUP} recomptent les commandes distinctes, y compris pour les paniers mixtes. Le Sud-Est représente 65,39\,\% du CA, avec un panier de 131,26\rs, inférieur à la moyenne nationale.
+
+\st{4.2\quad Performance logistique}
+L’Alagoas présente le taux de retard le plus élevé, soit 85 livraisons sur 397 (21,41\,\%). Suivent le Maranhão, le Sergipe, le Piauí et le Ceará. À São Paulo, le taux atteint seulement 4,49\,\%, mais concerne 1\,820 livraisons. Le taux mesure la régularité du service, tandis que le volume détermine la charge de suivi.
+
+\st{4.3\quad Satisfaction client}
+Pour les livraisons évaluables et notées, la note moyenne passe de \textbf{4,29/5 à temps à 2,27/5 en retard}. Elle atteint 3,29 pour un à trois jours de retard, 2,10 pour quatre à sept jours et 1,70 au-delà. Cet écart de 2,02 points entre les deux groupes ne permet pas d’isoler l’effet du retard de celui du produit ou du vendeur.
+
+\st{4.4\quad Performance des vendeurs}
+Avec \id{RANK}, nous classons les vendeurs par CA dans leur État. Les premiers de São Paulo et de Bahia réalisent respectivement 229\,472,63 et 222\,776,05\rs, pour 1\,132 et 358 commandes. Ces volumes très différents justifient de suivre aussi la qualité. Pour les sept vendeurs signalés, une commande partagée appelle un examen avant d’attribuer la responsabilité d’une mauvaise note.
+
+\titre{5}{Modèle sémantique et tableaux de bord}{Power BI Desktop\enspace ·\enspace Olist\_ML.pbip, modèle sémantique et mesures DAX.\quad Captures du rapport.}
+\fontsize{11}{13.2}\selectfont
+\st{5.1\quad Relations et calculs dans Power BI}
+Les dimensions date, client, géographie et statut filtrent \id{fact\_sales} et \id{fact\_orders} en sens unique (1 à plusieurs). Produit et vendeur filtrent les seules ventes, sans lien direct entre faits. L’achat et le territoire client sont actifs. Les quatre autres dates de vente et la géographie du vendeur restent inactives. Les hiérarchies permettent de descendre de l’année au jour, de la région à la ville et de la catégorie au produit.
+
+En DAX, \id{TREATAS} transmet aux commandes les identifiants distincts filtrés par produit ou vendeur. Le CA porte sur les articles retenus et chaque note compte une fois. \id{DIVIDE} recalcule les ratios.
+
+
+\vspace{3mm}
+\noindent\begin{minipage}[c]{123mm}
+\includegraphics[width=\linewidth]{01_Direction.png}
+\end{minipage}\hfill\begin{minipage}[c]{44mm}\raggedright
+{\sffamily\bfseries\color{teal}\large 5.2\quad Direction\par}
+\smallskip
+En juillet 2018, le CA progresse de 3,51\,\% sur juin, mais reste 8,03\,\% sous la cible interne.
+
+La courbe et la carte permettent de situer cet écart par période, région et État. Le filtre de catégorie aide à distinguer variations du panier et du volume.
+\end{minipage}
+\leg{3}{Direction, juillet 2018. Le panier de 142,76\rs{} repose sur 6\,273 commandes avec article.}
+
+\vspace{3mm}
+\noindent\begin{minipage}[c]{123mm}
+\includegraphics[width=\linewidth]{02_Operations.png}
+\end{minipage}\hfill\begin{minipage}[c]{44mm}\raggedright
+{\sffamily\bfseries\color{teal}\large 5.3\quad Opérations\par}
+\smallskip
+À catégorie et État client donnés, le graphique met en regard la durée du retard et la note.
+
+Les effectifs précisent le poids des territoires touchés. La liste des vendeurs à surveiller oriente ensuite l’examen des dossiers.
+\end{minipage}
+\leg{4}{Opérations, toutes périodes. La comparaison porte sur 89\,443 avis à temps et 6\,381 en retard.}
+
+\st{5.4\quad Validation des résultats}
+En juillet 2018, SQL et Power BI donnent le même CA de 895\,507,22\rs. La cible de 973\,703\rs{} correspond à 31 jours au rythme quotidien moyen des trois mois précédents.
+
+\titre{6}{Prédiction du mécontentement à la livraison}{notebooks/prediction.ipynb, sections 2 à 12.\quad Les essais exploratoires sont détaillés dans la note de vérification.}
+\fontsize{11.1}{13.5}\selectfont
+\st{6.1\quad Cible, variables et chronologie}
+Pour aider le service client à prioriser ses interventions, nous estimons à la livraison le risque que la dernière note enregistrée soit de 1 ou 2 sur 5 (classe positive). Sur 96\,470 livraisons évaluables, 646 n’ont pas de note valide et 16 autres ont des mesures de produit incomplètes. Il reste \textbf{95\,808 commandes}, dont 12\,269 notes basses (12,81\,\%).
+
+Nous avons enrichi les commandes de \id{dw.v\_orders} avec les articles, les vendeurs et les paiements agrégés. Les 19 variables incluent le prix, le port, le nombre d’articles, la catégorie, le territoire et le retard réel, connu à la livraison. Aucun texte, aucune note ni indication d’avis déjà reçu ne sert à prédire. Les 4\,768 commandes déjà évaluées à la livraison restent dans l’étude globale. Seules les autres permettent d’étudier la prévention.
+
+La séparation par date de livraison évite d’apprendre sur des commandes futures. Nous avons écarté des trois premiers lots les 1\,649 réponses encore inconnues à leur clôture. Après apprentissage sur 59\,390 commandes jusqu’en mars 2018, nous avons réservé avril et mai au choix des réglages (validation A, 14\,576), juin au seuil (validation B, 6\,054), puis la période du 1\textsuperscript{er} juillet au 17 octobre au test (14\,139).
+
+\st{6.2\quad Réglages et déséquilibre des classes}
+Sur la validation A, nous avons comparé deux profondeurs d’arbre (4 et 8) et deux tailles minimales de feuille (20 et 60) pour des forêts de 120 arbres. La précision moyenne sur la courbe précision-rappel (AP) favorise la forêt à 60 observations par feuille (0,6160), devant l’arbre de profondeur 8 (0,5863). Sur B, nous maximisons le F1, moyenne harmonique de la précision et du rappel.
+
+Les notes basses représentent 12,65\,\% de l’apprentissage. Nous avons exploré la pondération, le suréchantillonnage, le sous-échantillonnage et SMOTENC. Sur B, la pondération porte le F1 de la forêt de 45,61 à 45,66\,\%. Ce gain limité a motivé le maintien des proportions initiales.
+
+\tab{4}{Résultats sur le test historique. Les seuils ont été fixés sur la validation B.}
+{\tbl\begin{tabularx}{\linewidth}{@{}Y r r r r r r@{}}\toprule
+\hcell{Modèle} &\hcell{Seuil} &\hcell{Exactitude}&\hcell{Précision}&\hcell{Rappel}&\hcell{F1}&\hcell{AP}\\\midrule
+Arbre de décision & 19,09\,\% & 86,86\,\% & 34,88\,\% & 37,42\,\% & 36,11\,\% & 0,3135\\
+Forêt aléatoire & 20,66\,\% & 88,79\,\% & 42,05\,\% & 34,28\,\% & 37,77\,\% & 0,3256\\\bottomrule\end{tabularx}\par}
+\tab{5}{Matrices de confusion sur les mêmes 14\,139 commandes, en effectifs}
+{\tbl\begin{tabularx}{\linewidth}{@{}Y r r r r@{}}\toprule
+\hcell{Note observée}&\hcell{Arbre, alerte}&\hcell{Arbre, sans alerte}&\hcell{Forêt, alerte}&\hcell{Forêt, sans alerte}\\\midrule
+1 ou 2 sur 5 &525&878&481&922\\
+3 à 5 sur 5 &980&11\,756&663&12\,073\\\bottomrule\end{tabularx}\par}
+
+\st{6.3\quad Interprétation et limites}
+Toujours prédire la classe majoritaire donnerait 90,08\,\% d’exactitude sans détecter aucune des 1\,403 notes basses. La précision mesure la part des alertes justifiées, le rappel celle des notes basses repérées. Nous retenons la forêt pour limiter les contacts inutiles. Elle évite 317 fausses alertes mais repère 44 notes basses de moins. \textbf{Sans avis à la livraison}, sa précision tombe à 27,96\,\% et son rappel à 19,01\,\% (215 sur 1\,131). Le test ayant aussi servi à des analyses exploratoires, une nouvelle période sera nécessaire pour confirmer ces résultats.
+
+L’arbre sépare d’abord les retards d’au moins trois jours. En deçà, il distingue les paniers à un ou plusieurs articles. Au-delà, il sépare les retards de trois à cinq jours de ceux d’au moins six jours. Dans la forêt, permuter le retard dégrade le plus le classement global. Sans avis préalable, le nombre d’articles, le nombre de vendeurs et le délai total priment. Ces associations ne prouvent pas la cause du mécontentement.
+
+\titre{7}{Restitution prédictive et recommandations}{Sources\enspace ·\enspace score\_mecontentement.sql, prediction.ipynb, section 13, et Recommandations\_Olist.docx.}
+\fontsize{11.2}{13.7}\selectfont
+\st{7.1\quad Réintégration des scores dans l’entrepôt}
+Le notebook transmet les scores à PostgreSQL. Le script \id{score\_mecontentement.sql} vérifie l’unicité, la commande et sa date de livraison avant d’insérer ou de mettre à jour le score, la classe et la date du calcul dans \id{dw.score\_mecontentement}. Power BI importe cette table sous le nom \id{fact\_predictions} et rattache les scores aux commandes par \id{order\_id} avec \id{LOOKUPVALUE}. Les 13 champs importés concordent avec le CSV pour les 14\,139 commandes du test.
+
+\noindent\begin{minipage}[c]{118mm}
+\includegraphics[width=\linewidth]{03_Clients_a_risque.png}
+\end{minipage}\hfill\begin{minipage}[c]{49mm}\raggedright
+{\sffamily\bfseries\color{teal}\large Priorités de suivi\par}
+\smallskip
+Les filtres de mois de livraison, de région, d’État et de catégorie ciblent les dossiers classés par score.
+
+Sur 1\,144 alertes, 769 concernent des commandes encore sans avis. Les 272 notes basses déjà reçues relèvent du traitement des réclamations.
+\end{minipage}
+\leg{5}{Clients à risque. Simulation historique des priorités de contact, sans déploiement en production.}
+
+\st{7.2\quad Trois actions à évaluer sur huit semaines}
+\textbf{Réduire les retards à Rio de Janeiro.} Avec 1\,495 retards sur 12\,350 livraisons (12,11\,\%), cet État combine un volume important et un taux supérieur à la moyenne nationale. Nous proposons de relancer le transporteur 24 heures avant l’échéance des colis encore en transit. Une cible de 10\,\% correspondrait à 260 retards de moins à volume constant. Le délai réel doit être suivi en parallèle.
+
+\textbf{Examiner les dossiers de deux vendeurs.} Les vendeurs identifiés par les préfixes \id{2eb70248} et \id{1ca7077d} concentrent 169 des 234 notes basses du groupe surveillé. Pour chacun, examiner le produit et l’emballage sur 20 dossiers, en priorité les commandes à vendeur unique livrées à temps. Nous visons une moyenne de 3/5 ou plus sur les 20 avis suivants.
+
+\textbf{Tester le contact préventif.} Parmi les 13\,746 commandes sans avis à la livraison, retenir jusqu’à 25 dossiers par jour par score décroissant, sans seuil, repère 277 futures notes basses sur 1\,322 dossiers, contre 215 sur 769 au seuil fixe. Pour mesurer l’effet du contact, nous proposons de répartir aléatoirement les dossiers entre appel et suivi habituel, puis de comparer à 30 jours la fréquence des notes basses et le taux de réponse.
+
+\st{7.3\quad Conclusion générale}
+En rapprochant neuf sources et en préservant les commandes incomplètes, nous avons construit un entrepôt dont le CA concorde au centime avec les sources. La distinction entre article et commande rend comparables les indicateurs commerciaux et de service. Les tableaux de bord montrent une croissance portée par le volume et des écarts territoriaux qui appellent des actions ciblées.
+
+La prévision complète ce diagnostic, mais repère peu de notes basses avant le premier avis. Le suivi des retours et une validation sur de nouvelles livraisons aideraient à comprendre ces notes et à évaluer les interventions.
+\end{document}
+

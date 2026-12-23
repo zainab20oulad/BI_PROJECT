@@ -1,0 +1,13 @@
+table 'Axe mensuel'
+	lineageTag: 0b0ae9a9-c394-45f6-8dbe-489a6fedd89f
+
+	column Mois
+		dataType: string
+		lineageTag: 1733d9f9-1979-41d5-9b99-42f0616344a8
+		summarizeBy: none
+		sourceColumn: [Mois]
+
+	partition 'Axe mensuel' = calculated
+		mode: import
+		source = DISTINCT(SELECTCOLUMNS(FILTER(dim_date,NOT ISBLANK(dim_date[year_month])),"Mois",dim_date[year_month]))
+

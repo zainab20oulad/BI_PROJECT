@@ -1,0 +1,46 @@
+/// Un vendeur par seller_key. Un avis porte sur toute la commande.
+table dim_seller
+	lineageTag: ce0ba676-da04-4bf2-9c4a-e1b4094d77d4
+
+	column seller_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 44618a6f-9fda-45e3-9225-f71390f5bdfe
+		summarizeBy: none
+		sourceColumn: seller_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_id
+		dataType: string
+		lineageTag: f71e4d0e-5223-437e-8028-e38e33db14d8
+		summarizeBy: none
+		sourceColumn: seller_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column Vendeur = LEFT(dim_seller[seller_id],8)
+		dataType: string
+		lineageTag: 79cbfddc-6f83-4a53-9f51-64fe41197308
+		summarizeBy: none
+
+	column 'État vendeur' = VAR CleGeo = MAXX(RELATEDTABLE(fact_sales),fact_sales[seller_geo_key]) RETURN LOOKUPVALUE(dim_geography[state],dim_geography[geography_key],CleGeo)
+		dataType: string
+		lineageTag: fe26fab7-ebb9-4401-b485-4c36550aaddc
+		summarizeBy: none
+
+	partition dim_seller = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "olist_bi"),
+				    dw_dim_seller = Source{[Schema="dw",Item="dim_seller"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(dw_dim_seller,{"dw.fact_sales"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

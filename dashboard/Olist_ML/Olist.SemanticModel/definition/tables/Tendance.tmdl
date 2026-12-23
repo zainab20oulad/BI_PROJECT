@@ -1,0 +1,13 @@
+table Tendance
+	lineageTag: 4e83eb81-80d4-4d9d-a8ad-90c223724bce
+
+	column Indicateur
+		dataType: string
+		lineageTag: b5518168-93bb-4514-b8fe-188f615c14a5
+		summarizeBy: none
+		sourceColumn: [Indicateur]
+
+	partition Tendance = calculated
+		mode: import
+		source = DATATABLE("Indicateur", STRING, {{"CA"},{"Commandes"},{"Panier moyen"}})
+

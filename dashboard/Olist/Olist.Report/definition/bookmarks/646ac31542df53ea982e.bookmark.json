@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.0.0/schema.json",
+  "displayName": "Top 5",
+  "name": "646ac31542df53ea982e",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "3aa00af3b3fc50d7aedd",
+      "02cfc996220f5ce7ac96",
+      "222bb8f031e95120a26b",
+      "e210a03a24d95380bafa"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true,
+    "suppressDisplay": false
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "1592c16404d751e5bb11",
+    "sections": {
+      "1592c16404d751e5bb11": {
+        "visualContainers": {
+          "3aa00af3b3fc50d7aedd": {
+            "singleVisual": {}
+          },
+          "02cfc996220f5ce7ac96": {
+            "singleVisual": {}
+          },
+          "222bb8f031e95120a26b": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "e210a03a24d95380bafa": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

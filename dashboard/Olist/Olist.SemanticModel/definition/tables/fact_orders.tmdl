@@ -1,0 +1,401 @@
+/// Une ligne par commande, y compris les commandes sans article. Source des notes, des délais et des annulations.
+table fact_orders
+	lineageTag: 8ed65067-c3ea-4d2a-8bd2-8571a0b6c744
+
+	column order_id
+		dataType: string
+		lineageTag: b36b98e7-a844-46c5-bf6f-9d08db0cc141
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		isHidden
+		lineageTag: ec2efbcc-cc0a-4db7-b62a-dcb6c92dc84b
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_geo_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b89a1883-461a-4b31-ae09-5188a714f406
+		summarizeBy: none
+		sourceColumn: customer_geo_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		isHidden
+		lineageTag: f207049a-5308-4581-b68d-998f977797a8
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		formatString: General Date
+		displayFolder: Dates de commande
+		lineageTag: 24d798da-d0b0-4179-b7dc-bca1fca560f1
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+		variation Variation
+			isDefault
+			relationship: f1ac599e-0436-4589-9032-3c689fd09c16
+			defaultHierarchy: LocalDateTable_3079be3e-8ba7-4987-8d0a-9209107fadaa.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_approved_at
+		dataType: dateTime
+		formatString: General Date
+		displayFolder: Dates de commande
+		lineageTag: 628f4288-714b-4aa7-8db3-a0687af85232
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+		variation Variation
+			isDefault
+			relationship: ac72e30a-aca7-4caf-aa1e-89ed18099cde
+			defaultHierarchy: LocalDateTable_cd78470e-28e4-4544-b47e-5b8f0d093223.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_delivered_carrier_date
+		dataType: dateTime
+		formatString: General Date
+		displayFolder: Dates de commande
+		lineageTag: d187aa6b-2cec-4181-bf94-893bdc543ef4
+		summarizeBy: none
+		sourceColumn: order_delivered_carrier_date
+
+		variation Variation
+			isDefault
+			relationship: 4095d1fb-5db5-40af-8f8c-5160638396a6
+			defaultHierarchy: LocalDateTable_2ba6ac22-c58f-48be-9725-7cb0951effe9.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_delivered_customer_date
+		dataType: dateTime
+		formatString: General Date
+		displayFolder: Dates de commande
+		lineageTag: 7ef83cba-1b03-4105-9fa8-4b12155a0dd7
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+		variation Variation
+			isDefault
+			relationship: cfc904a5-fc08-4d26-9420-7c301ffb8ca7
+			defaultHierarchy: LocalDateTable_f94bf7d1-3b04-45ca-bfc6-d6847c68275b.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_estimated_delivery_date
+		dataType: dateTime
+		formatString: General Date
+		displayFolder: Dates de commande
+		lineageTag: 4626e31f-7de7-45e9-bb07-1c031d66944b
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+		variation Variation
+			isDefault
+			relationship: d657da73-9c24-49a9-a2e6-ae34e9b1a310
+			defaultHierarchy: LocalDateTable_3360a4a4-1427-4c9d-9856-0bfba972855c.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Une note par commande évaluée. Une absence de note ne vaut pas zéro.
+	column review_score
+		dataType: double
+		formatString: 0
+		displayFolder: Satisfaction
+		lineageTag: 032e012e-b230-49d9-a669-2a60b2df9ec2
+		summarizeBy: none
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column has_comment
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		displayFolder: Satisfaction
+		lineageTag: 77d5fee5-1ea4-452b-92f2-a35197c08fba
+		summarizeBy: none
+		sourceColumn: has_comment
+
+		annotation SummarizationSetBy = Automatic
+
+	column payment_total
+		dataType: double
+		formatString: "R$" #,##0.00
+		displayFolder: Contenu et montants
+		lineageTag: 6ce57603-b847-4ccc-9933-838ebf83e4fc
+		summarizeBy: sum
+		sourceColumn: payment_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column approval_hours
+		dataType: double
+		formatString: 0.00
+		displayFolder: Livraison
+		lineageTag: 9ed2bd74-a348-412a-a660-27ef6257f51f
+		summarizeBy: none
+		sourceColumn: approval_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column preparation_days
+		dataType: double
+		formatString: 0.00
+		displayFolder: Livraison
+		lineageTag: 1d7b8dda-c05b-40ab-a448-b61308c1148d
+		summarizeBy: none
+		sourceColumn: preparation_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column transport_days
+		dataType: double
+		formatString: 0.00
+		displayFolder: Livraison
+		lineageTag: cb6fca2d-1924-49bd-9117-16f90fbfcffb
+		summarizeBy: none
+		sourceColumn: transport_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delivery_days
+		dataType: int64
+		formatString: 0
+		displayFolder: Livraison
+		lineageTag: 2410a1e1-49bc-4100-995d-86787d477d93
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column delay_days
+		dataType: int64
+		formatString: 0
+		displayFolder: Livraison
+		lineageTag: 7eff863a-d6c9-46b1-8d96-f3a223f9174d
+		summarizeBy: none
+		sourceColumn: delay_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6e6d51be-99db-4259-ac60-6c7d28df9a28
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Identifiant client commun aux achats successifs. Compter les valeurs distinctes.
+	column customer_unique_id
+		dataType: string
+		lineageTag: 0ee2f8e5-f3f6-4c66-bed6-054e8b5481ae
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_state
+		dataType: string
+		isHidden
+		lineageTag: 580a69d1-8218-4759-a256-af86839eb7b5
+		summarizeBy: none
+		sourceColumn: customer_state
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_city
+		dataType: string
+		isHidden
+		lineageTag: 298c9fa7-704c-4f55-b8a7-8271c49b8ba4
+		summarizeBy: none
+		sourceColumn: customer_city
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_region
+		dataType: string
+		isHidden
+		lineageTag: 0705f513-aca8-49ca-836f-dbfd96984f8f
+		summarizeBy: none
+		sourceColumn: customer_region
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_count
+		dataType: int64
+		formatString: #,##0
+		displayFolder: Contenu et montants
+		lineageTag: f931f82a-27c0-4e35-a42d-0c0d3b7c1f3a
+		summarizeBy: sum
+		sourceColumn: item_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_count
+		dataType: int64
+		formatString: 0
+		displayFolder: Contenu et montants
+		lineageTag: 150e38f3-0b3e-4b24-bf6a-d1cc118add0f
+		summarizeBy: none
+		sourceColumn: seller_count
+
+		annotation SummarizationSetBy = Automatic
+
+	column merchandise_total
+		dataType: double
+		formatString: "R$" #,##0.00
+		displayFolder: Contenu et montants
+		lineageTag: fc182e79-b814-432d-9ef0-ff8b5720ff04
+		summarizeBy: sum
+		sourceColumn: merchandise_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column freight_total
+		dataType: double
+		formatString: "R$" #,##0.00
+		displayFolder: Contenu et montants
+		lineageTag: c6671a68-8dcb-4057-8faf-bd3f59a5cce2
+		summarizeBy: sum
+		sourceColumn: freight_total
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column is_late
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		displayFolder: Livraison
+		lineageTag: d4de8dd1-cc2c-47f9-93bb-983ae8505917
+		summarizeBy: none
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Limiter le dénominateur du taux de retard aux commandes pour lesquelles cet indicateur est vrai.
+	column eligible_for_punctuality
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		displayFolder: Livraison
+		lineageTag: 94201cf3-40b5-44a7-a2f4-4dd3431e2ad8
+		summarizeBy: none
+		sourceColumn: eligible_for_punctuality
+
+		annotation SummarizationSetBy = Automatic
+
+	column eligible_for_delivery_duration
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		displayFolder: Livraison
+		lineageTag: c1dac151-3430-4e57-8420-5be98186bcb6
+		summarizeBy: none
+		sourceColumn: eligible_for_delivery_duration
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_date
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		displayFolder: Dates de commande
+		lineageTag: d4d26e20-4235-4f6b-8fda-832e6effcb0b
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		variation Variation
+			isDefault
+			relationship: f6b63d5d-4d20-403a-8e2c-bad5025e57df
+			defaultHierarchy: LocalDateTable_d1d2673d-2dfa-4455-9fb4-cd1e050a8cf3.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column purchase_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 44132365-a543-4aa7-a251-e5426cfa5a66
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fe2652ee-24b8-42df-932e-654f14a151c4
+		summarizeBy: none
+		sourceColumn: status_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Quatre tranches pour les livraisons évaluables. Une valeur vide signale une commande hors périmètre.
+	column 'Tranche de retard' = VAR Jours = fact_orders[delay_days] RETURN IF(fact_orders[eligible_for_punctuality] && NOT ISBLANK(Jours), SWITCH(TRUE(), Jours <= 0, "0 jour (à temps ou en avance)", Jours <= 3, "1 à 3 jours", Jours <= 7, "4 à 7 jours", "Plus de 7 jours"), BLANK())
+		displayFolder: Livraison
+		lineageTag: d74fe5a7-a15f-4aad-8562-0429e489cf9a
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Classe de retard' = VAR Duree = fact_orders[delay_days] RETURN IF(fact_orders[eligible_for_punctuality], SWITCH(TRUE(), Duree<=0,"À temps",Duree<=3,"1 à 3 j",Duree<=7,"4 à 7 j","Plus de 7 j"))
+		dataType: string
+		lineageTag: beafac68-ab03-4b2b-9c9c-7c6248f212b9
+		summarizeBy: none
+		sortByColumn: 'Ordre retard'
+
+	column 'Ordre retard' = VAR Duree = fact_orders[delay_days] RETURN IF(fact_orders[eligible_for_punctuality], SWITCH(TRUE(), Duree<=0,1,Duree<=3,2,Duree<=7,3,4))
+		dataType: int64
+		isHidden
+		lineageTag: 23195139-c4d0-4aa0-bce5-a4579d5d10c9
+		summarizeBy: none
+
+	partition fact_orders = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "olist_bi"),
+				    dw_v_orders = Source{[Schema="dw",Item="v_orders"]}[Data],
+				    #"Added Custom" = Table.AddColumn(dw_v_orders, "purchase_date", each Date.From([order_purchase_timestamp])),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Added Custom",{{"purchase_date", type date}, {"review_score", type number}, {"payment_total", type number}, {"freight_total", type number}, {"merchandise_total", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

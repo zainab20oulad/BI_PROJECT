@@ -1,0 +1,45 @@
+/// Une fiche par customer_id. Pour les achats répétés, utiliser customer_unique_id au niveau des commandes.
+table dim_customer
+	lineageTag: 5e139a10-7e80-4cd6-8684-0a40a8e8d3ec
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4926bad5-fe6c-4ec0-bafe-907df8db23c6
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: string
+		lineageTag: 77cdadd0-a6bc-4cfc-b073-bfef0d90b6f2
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_unique_id
+		dataType: string
+		lineageTag: 962eddf4-fcd4-4a7a-830c-86a485a30fd7
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customer = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "olist_bi"),
+				    dw_dim_customer = Source{[Schema="dw",Item="dim_customer"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(dw_dim_customer,{"dw.fact_sales"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns",{{"customer_unique_id", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

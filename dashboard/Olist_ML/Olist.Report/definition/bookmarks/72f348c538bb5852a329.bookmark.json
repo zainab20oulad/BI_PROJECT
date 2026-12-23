@@ -1,0 +1,58 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Prévention",
+  "name": "72f348c538bb5852a329",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "fd3a59aed3505afc98de",
+      "43d31d76d4395fbf8e7d",
+      "b524ea0e68b6503c9be7",
+      "5c8b4bf63de9583f8b47",
+      "418a722bf67257dc94eb",
+      "d512ad28a80f5cc69bde"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "cec994a308db53f88f48",
+    "sections": {
+      "cec994a308db53f88f48": {
+        "visualContainers": {
+          "fd3a59aed3505afc98de": {
+            "singleVisual": {}
+          },
+          "43d31d76d4395fbf8e7d": {
+            "singleVisual": {}
+          },
+          "b524ea0e68b6503c9be7": {
+            "singleVisual": {}
+          },
+          "5c8b4bf63de9583f8b47": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "418a722bf67257dc94eb": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "d512ad28a80f5cc69bde": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

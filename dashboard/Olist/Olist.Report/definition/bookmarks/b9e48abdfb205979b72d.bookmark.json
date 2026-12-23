@@ -1,0 +1,47 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.0.0/schema.json",
+  "displayName": "Régions",
+  "name": "b9e48abdfb205979b72d",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "f0d52a6fce5355edb888",
+      "d30f5ee45e605da69c76",
+      "2f72d805f5865d73aa18",
+      "1bf930b323995b8a967e"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true,
+    "suppressDisplay": false
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "1592c16404d751e5bb11",
+    "sections": {
+      "1592c16404d751e5bb11": {
+        "visualContainers": {
+          "f0d52a6fce5355edb888": {
+            "singleVisual": {}
+          },
+          "d30f5ee45e605da69c76": {
+            "singleVisual": {}
+          },
+          "2f72d805f5865d73aa18": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "1bf930b323995b8a967e": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

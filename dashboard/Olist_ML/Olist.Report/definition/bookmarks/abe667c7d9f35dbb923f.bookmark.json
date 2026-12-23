@@ -1,0 +1,54 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "À surveiller",
+  "name": "abe667c7d9f35dbb923f",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "2f2255ec79d35b1190d1",
+      "43abb56353db5e2ea538",
+      "39dc4368effb5eb69913",
+      "ceab836ba5d65842a324",
+      "2195acfcf2775f209c67"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "524ef72df76e51c4bf70",
+    "sections": {
+      "524ef72df76e51c4bf70": {
+        "visualContainers": {
+          "2f2255ec79d35b1190d1": {
+            "singleVisual": {}
+          },
+          "43abb56353db5e2ea538": {
+            "singleVisual": {}
+          },
+          "39dc4368effb5eb69913": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "ceab836ba5d65842a324": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "2195acfcf2775f209c67": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

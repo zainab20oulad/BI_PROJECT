@@ -1,0 +1,113 @@
+/// Un produit par product_key. Les catégories anglaises utilisent la traduction disponible.
+table dim_product
+	lineageTag: 57c3bd34-dcf5-4a9e-8ed8-6be53161056b
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 02c950f3-bc7e-4f76-84e6-a64629f3fae4
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: string
+		lineageTag: 3a7de2e8-f3b1-4f04-980f-a389e0af7cf1
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_pt
+		dataType: string
+		lineageTag: e070e543-e8f6-41e1-bbb0-da7bde52da78
+		summarizeBy: none
+		sourceColumn: category_pt
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_en
+		dataType: string
+		lineageTag: bc7fc6b0-68f2-4006-bef5-97fe3dbae744
+		summarizeBy: none
+		sourceColumn: category_en
+
+		annotation SummarizationSetBy = Automatic
+
+	column weight_g
+		dataType: int64
+		formatString: 0
+		lineageTag: cc6f05a1-efb8-46f8-ab0e-37dc275566ce
+		summarizeBy: none
+		sourceColumn: weight_g
+
+		annotation SummarizationSetBy = Automatic
+
+	column length_cm
+		dataType: int64
+		formatString: 0
+		lineageTag: c2e8954a-fdee-4640-bc79-57c37cb7fab5
+		summarizeBy: none
+		sourceColumn: length_cm
+
+		annotation SummarizationSetBy = Automatic
+
+	column height_cm
+		dataType: int64
+		formatString: 0
+		lineageTag: 2f63384a-2b70-4c35-ad4e-701166e808df
+		summarizeBy: none
+		sourceColumn: height_cm
+
+		annotation SummarizationSetBy = Automatic
+
+	column width_cm
+		dataType: int64
+		formatString: 0
+		lineageTag: c3af9010-19d6-4c88-b041-6e4f0f50d969
+		summarizeBy: none
+		sourceColumn: width_cm
+
+		annotation SummarizationSetBy = Automatic
+
+	column photos_qty
+		dataType: int64
+		formatString: 0
+		lineageTag: 5dfcd097-b446-4959-b9fc-cfea3e8c4814
+		summarizeBy: none
+		sourceColumn: photos_qty
+
+		annotation SummarizationSetBy = Automatic
+
+	column Catégorie = SWITCH(dim_product[category_en], "health_beauty", "Santé et beauté", "computers_accessories", "Informatique", "auto", "Automobile", "bed_bath_table", "Literie et linge", "furniture_decor", "Mobilier et déco", "sports_leisure", "Sport et loisirs", "perfumery", "Parfumerie", "housewares", "Maison", "telephony", "Téléphonie", "watches_gifts", "Montres et cadeaux", "food_drink", "Alimentation et boissons", "baby", "Bébé", "stationery", "Papeterie", "tablets_printing_image", "Tablettes et impression", "toys", "Jouets", "fixed_telephony", "Téléphonie fixe", "garden_tools", "Jardin", "fashion_bags_accessories", "Sacs et accessoires", "small_appliances", "Petit électroménager", "consoles_games", "Consoles et jeux", "audio", "Audio", "fashion_shoes", "Chaussures", "cool_stuff", "Objets originaux", "luggage_accessories", "Bagages", "air_conditioning", "Climatisation", "construction_tools_construction", "Bricolage", "kitchen_dining_laundry_garden_furniture", "Mobilier de cuisine", "costruction_tools_garden", "Outillage de jardin", "fashion_male_clothing", "Mode homme", "pet_shop", "Animalerie", "office_furniture", "Mobilier de bureau", "market_place", "Place de marché", "electronics", "Électronique", "home_appliances", "Électroménager", "party_supplies", "Fêtes", "home_confort", "Confort de la maison", "costruction_tools_tools", "Outillage", "agro_industry_and_commerce", "Agriculture", "furniture_mattress_and_upholstery", "Matelas", "books_technical", "Livres techniques", "home_construction", "Construction", "musical_instruments", "Instruments de musique", "furniture_living_room", "Mobilier de salon", "construction_tools_lights", "Éclairage", "industry_commerce_and_business", "Industrie et commerce", "food", "Alimentation", "art", "Art", "furniture_bedroom", "Mobilier de chambre", "books_general_interest", "Livres", "construction_tools_safety", "Sécurité", "fashion_underwear_beach", "Lingerie et plage", "fashion_sport", "Mode sport", "signaling_and_security", "Signalisation", "computers", "Ordinateurs", "christmas_supplies", "Noël", "fashio_female_clothing", "Mode femme", "home_appliances_2", "Électroménager 2", "books_imported", "Livres importés", "drinks", "Boissons", "cine_photo", "Photo et cinéma", "la_cuisine", "Cuisine", "music", "Musique", "home_comfort_2", "Confort maison 2", "small_appliances_home_oven_and_coffee", "Cuisson et café", "cds_dvds_musicals", "CD et DVD", "dvds_blu_ray", "Blu-ray", "flowers", "Fleurs", "arts_and_craftmanship", "Loisirs créatifs", "diapers_and_hygiene", "Couches et hygiène", "fashion_childrens_clothes", "Mode enfant", "security_and_services", "Assurances et services", "Unknown", "Non renseignée", "pc_gamer", "PC de jeux", "portateis_cozinha_e_preparadores_de_alimentos", "Robots de cuisine", dim_product[category_en])
+		dataType: string
+		lineageTag: 2ccda9e9-2136-42d0-98f2-9cdc56a1dd12
+		summarizeBy: none
+
+	hierarchy 'Hiérarchie produit'
+		lineageTag: 498fadb1-4943-40d5-be15-7ed47e6d8230
+
+		level category_en
+			lineageTag: 70e93109-ab3b-4c98-8e61-815d889a3b98
+			column: category_en
+
+		level product_id
+			lineageTag: af5196ba-6b22-4014-a11a-1ad6044b4489
+			column: product_id
+
+	partition dim_product = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "olist_bi"),
+				    dw_dim_product = Source{[Schema="dw",Item="dim_product"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(dw_dim_product,{"dw.fact_sales"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

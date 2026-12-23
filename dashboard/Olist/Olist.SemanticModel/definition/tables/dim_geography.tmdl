@@ -1,0 +1,88 @@
+/// Lieu du client par défaut. La relation avec le lieu du vendeur est inactive. Pays des données : Brésil.
+table dim_geography
+	lineageTag: 33c363aa-dfa0-47de-a0f7-1d21e739cb53
+
+	column geography_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 826a2b17-69c8-41cb-ba73-c53e467be76d
+		summarizeBy: none
+		sourceColumn: geography_key
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Préfixe postal brésilien. Conserver les zéros initiaux. Ne pas le géocoder comme un code postal complet.
+	column zip_code_prefix
+		dataType: string
+		lineageTag: 7125f490-1d1a-4568-aa35-003a8bc64a5b
+		summarizeBy: none
+		sourceColumn: zip_code_prefix
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: eec3dd23-bfef-4445-a589-9cec58c83a8c
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	column state
+		dataType: string
+		lineageTag: 43cfd38c-f0cb-4986-a8b7-c7237aefcfe3
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: state
+
+		annotation SummarizationSetBy = Automatic
+
+	column region
+		dataType: string
+		lineageTag: 5d6e1b0d-3f70-4b1a-8483-351508967024
+		summarizeBy: none
+		sourceColumn: region
+
+		annotation SummarizationSetBy = Automatic
+
+	column Région = SWITCH(dim_geography[region], "North", "Nord", "Northeast", "Nord-Est", "Central-West", "Centre-Ouest", "South", "Sud", "Southeast", "Sud-Est", dim_geography[region])
+		dataType: string
+		lineageTag: 0cabb165-79f4-4115-bc37-18a89f7cd533
+		summarizeBy: none
+
+	column 'État client' = SWITCH(dim_geography[state], "RO", "Rondônia", "AC", "Acre", "AM", "Amazonas", "RR", "Roraima", "PA", "Pará", "AP", "Amapá", "TO", "Tocantins", "MA", "Maranhão", "PI", "Piauí", "CE", "Ceará", "RN", "Rio Grande do Norte", "PB", "Paraíba", "PE", "Pernambuco", "AL", "Alagoas", "SE", "Sergipe", "BA", "Bahia", "MG", "Minas Gerais", "ES", "Espírito Santo", "RJ", "Rio de Janeiro", "SP", "São Paulo", "PR", "Paraná", "SC", "Santa Catarina", "RS", "Rio Grande do Sul", "MS", "Mato Grosso do Sul", "MT", "Mato Grosso", "GO", "Goiás", "DF", "Distrito Federal", dim_geography[state])
+		dataType: string
+		lineageTag: a4738bf4-6494-485a-b954-215f1de83e25
+		summarizeBy: none
+
+	hierarchy 'Hiérarchie géographique'
+		lineageTag: 5d46e2b8-91b8-41df-bbf0-4980cf09daa3
+
+		level region
+			lineageTag: f64160ec-35f9-40c1-8688-b0b2058482f0
+			column: region
+
+		level state
+			lineageTag: fad11bce-3f69-4963-b450-8c70c42b6f6b
+			column: state
+
+		level city
+			lineageTag: cdc8fee8-f9f8-49e5-9f8d-6bc654d06cdf
+			column: city
+
+	partition dim_geography = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "olist_bi"),
+				    dw_dim_geography = Source{[Schema="dw",Item="dim_geography"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(dw_dim_geography,{"dw.fact_sales(geography_key)", "dw.fact_sales(geography_key) 2"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

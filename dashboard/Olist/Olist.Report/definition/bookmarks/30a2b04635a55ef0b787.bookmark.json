@@ -1,0 +1,51 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.0.0/schema.json",
+  "displayName": "Top 10 par État",
+  "name": "30a2b04635a55ef0b787",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "2f2255ec79d35b1190d1",
+      "43abb56353db5e2ea538",
+      "39dc4368effb5eb69913",
+      "ceab836ba5d65842a324",
+      "2195acfcf2775f209c67"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true,
+    "suppressDisplay": false
+  },
+  "explorationState": {
+    "version": "1.3",
+    "activeSection": "524ef72df76e51c4bf70",
+    "sections": {
+      "524ef72df76e51c4bf70": {
+        "visualContainers": {
+          "2f2255ec79d35b1190d1": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "43abb56353db5e2ea538": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "39dc4368effb5eb69913": {
+            "singleVisual": {}
+          },
+          "ceab836ba5d65842a324": {
+            "singleVisual": {}
+          },
+          "2195acfcf2775f209c67": {
+            "singleVisual": {}
+          }
+        }
+      }
+    }
+  }
+}

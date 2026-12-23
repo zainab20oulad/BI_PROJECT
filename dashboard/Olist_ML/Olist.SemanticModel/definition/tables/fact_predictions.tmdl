@@ -1,0 +1,116 @@
+table fact_predictions
+	isHidden
+	lineageTag: 60f5192e-8b70-5038-9b30-f9ba7f2f3f1b
+
+	column order_id
+		dataType: string
+		lineageTag: df11c287-eaa1-5681-b5b2-8427bbf77439
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column prediction_score
+		dataType: double
+		lineageTag: 93e273fb-ebcb-5f7e-ab83-65eb50079fa7
+		summarizeBy: sum
+		sourceColumn: prediction_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 20734611-0a1e-5654-a133-5fc11270ae15
+		summarizeBy: none
+		sourceColumn: delivery_date
+
+		variation Variation
+			isDefault
+			relationship: fbad641c-74ca-4713-a05c-6c9a9bff23c3
+			defaultHierarchy: LocalDateTable_42d24bf6-d174-439c-a73c-ae92e774594b.'Date Hierarchy'
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column predicted_class
+		dataType: int64
+		lineageTag: a4ffb457-1d0a-56c0-84c7-655f3810a5cd
+		summarizeBy: sum
+		sourceColumn: predicted_class
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_level_order
+		dataType: int64
+		lineageTag: e03998a3-6bd4-5e06-959c-5a37b35664f3
+		summarizeBy: sum
+		sourceColumn: risk_level_order
+
+		annotation SummarizationSetBy = Automatic
+
+	column risk_level
+		dataType: string
+		lineageTag: 0300188f-223f-5aa0-83be-14eb0050a23d
+		summarizeBy: none
+		sourceColumn: risk_level
+
+	column already_reviewed_at_delivery
+		dataType: boolean
+		lineageTag: 9d525f7f-bf0f-5ef2-a2e0-1f8eb794896b
+		summarizeBy: none
+		sourceColumn: already_reviewed_at_delivery
+
+	column review_score_at_delivery
+		dataType: int64
+		lineageTag: ea624ea9-466b-50f1-9b04-19bc900635a2
+		summarizeBy: sum
+		sourceColumn: review_score_at_delivery
+
+		annotation SummarizationSetBy = Automatic
+
+	column followup_queue
+		dataType: string
+		lineageTag: faef7f09-f2cb-5dfc-996c-9716f9f3afd2
+		summarizeBy: none
+		sourceColumn: followup_queue
+
+	column recommended_action
+		dataType: string
+		lineageTag: dad6d62f-845b-533c-bcc1-900b8ba8047c
+		summarizeBy: none
+		sourceColumn: recommended_action
+
+	column daily_priority_rank
+		dataType: int64
+		lineageTag: 3464e045-c3d4-5222-952f-d0f614e18bfd
+		summarizeBy: sum
+		sourceColumn: daily_priority_rank
+
+		annotation SummarizationSetBy = Automatic
+
+	column model_version
+		dataType: string
+		lineageTag: 38969e3a-acf4-57e8-ad71-522d804dd65e
+		summarizeBy: none
+		sourceColumn: model_version
+
+	column cohort
+		dataType: string
+		lineageTag: 453431c9-61a7-594e-84b5-d5ba0c2e77cf
+		summarizeBy: none
+		sourceColumn: cohort
+
+	partition fact_predictions = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "olist_bi"),
+				    Scores = Source{[Schema="dw",Item="score_mecontentement"]}[Data],
+				    Fields = Table.SelectColumns(Scores, {"order_id", "prediction_score", "delivery_date", "predicted_class", "risk_level_order", "risk_level", "already_reviewed_at_delivery", "review_score_at_delivery", "followup_queue", "recommended_action", "daily_priority_rank", "model_version", "cohort"}),
+				    Typed = Table.TransformColumnTypes(Fields, {{"order_id", type text}, {"prediction_score", type number}, {"delivery_date", type date}, {"predicted_class", Int64.Type}, {"risk_level_order", Int64.Type}, {"risk_level", type text}, {"already_reviewed_at_delivery", type logical}, {"review_score_at_delivery", Int64.Type}, {"followup_queue", type text}, {"recommended_action", type text}, {"daily_priority_rank", Int64.Type}, {"model_version", type text}, {"cohort", type text}}, "en-US"),
+				    Predictions = Table.Buffer(Typed),
+				    Count = Table.RowCount(Predictions),
+				    Valid = if Count > 0 and List.NonNullCount(Predictions[order_id]) = Count and Table.RowCount(Table.Distinct(Predictions, {"order_id"})) = Count then Predictions else error "Identifiants de prédiction absents ou en double"
+				in
+				    Valid
+
+	annotation PBI_ResultType = Table
+

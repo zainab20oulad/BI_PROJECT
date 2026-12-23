@@ -1,0 +1,58 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/bookmark/2.1.0/schema.json",
+  "displayName": "Réclamations",
+  "name": "1c8d51b5d9fc54379fd4",
+  "options": {
+    "applyOnlyToTargetVisuals": true,
+    "targetVisualNames": [
+      "fd3a59aed3505afc98de",
+      "43d31d76d4395fbf8e7d",
+      "b524ea0e68b6503c9be7",
+      "5c8b4bf63de9583f8b47",
+      "418a722bf67257dc94eb",
+      "d512ad28a80f5cc69bde"
+    ],
+    "suppressActiveSection": true,
+    "suppressData": true
+  },
+  "explorationState": {
+    "version": "1.0",
+    "activeSection": "cec994a308db53f88f48",
+    "sections": {
+      "cec994a308db53f88f48": {
+        "visualContainers": {
+          "fd3a59aed3505afc98de": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "43d31d76d4395fbf8e7d": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "b524ea0e68b6503c9be7": {
+            "singleVisual": {
+              "display": {
+                "mode": "hidden"
+              }
+            }
+          },
+          "5c8b4bf63de9583f8b47": {
+            "singleVisual": {}
+          },
+          "418a722bf67257dc94eb": {
+            "singleVisual": {}
+          },
+          "d512ad28a80f5cc69bde": {
+            "singleVisual": {}
+          }
+        }
+      }
+    }
+  }
+}

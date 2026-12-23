@@ -1,0 +1,141 @@
+/// Calendrier commun des achats. Les autres dates de vente sont inactives par défaut.
+table dim_date
+	lineageTag: e419dd99-00e9-4fe1-adad-6dc0e058d13c
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: a8549ceb-ca51-4f51-9ff7-ba0e8ec46d76
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column full_date
+		dataType: dateTime
+		isKey
+		formatString: dd/MM/yyyy
+		lineageTag: 17681c43-c24f-4ac0-b9ea-5c27ae05fdeb
+		summarizeBy: none
+		sourceColumn: full_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column day
+		dataType: double
+		formatString: 0
+		lineageTag: 279990cf-fece-4eb0-a2b7-08b9034e8ab9
+		summarizeBy: none
+		sourceColumn: day
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column day_name
+		dataType: string
+		lineageTag: c65bdbfa-6bcc-4554-8955-069c9c238609
+		summarizeBy: none
+		sourceColumn: day_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column month
+		dataType: double
+		formatString: 0
+		lineageTag: ccc347c9-c608-43e4-9838-9d7eef917cbd
+		summarizeBy: none
+		sourceColumn: month
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column month_name
+		dataType: string
+		lineageTag: b87ad525-6f78-4e9f-9d75-623323ad9c48
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter
+		dataType: double
+		formatString: "T"0
+		lineageTag: b9e59086-6ba6-4661-8d54-c17ec4ca730d
+		summarizeBy: none
+		sourceColumn: quarter
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column year
+		dataType: double
+		formatString: 0
+		lineageTag: ba65aff4-cb10-49ee-a1b7-81cbfda2f064
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column year_month
+		dataType: string
+		lineageTag: 8cf18544-72ce-41a7-94fa-236422471b94
+		summarizeBy: none
+		sourceColumn: year_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1b173210-1986-4f10-ba33-0ebee53737ea
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Hiérarchie temporelle'
+		lineageTag: 2b5671c2-0472-47b5-aa1d-b37888ef6140
+
+		level year
+			lineageTag: 8d36d389-3062-4cdd-8452-2b327f777e86
+			column: year
+
+		level quarter
+			lineageTag: e236b5a2-75e3-4011-8c0d-8368631f31fc
+			column: quarter
+
+		level month_name
+			lineageTag: fe8c83f4-7c32-45a4-8000-d39daddfce29
+			column: month_name
+
+		level full_date
+			lineageTag: 12a0dea5-9ff0-446c-831d-be24b7149f04
+			column: full_date
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "olist_bi"),
+				    dw_dim_date = Source{[Schema="dw",Item="dim_date"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(dw_dim_date,{"dw.fact_sales(date_key) 5", "dw.fact_sales(date_key) 3", "dw.fact_sales(date_key) 2", "dw.fact_sales(date_key)", "dw.fact_sales(date_key) 4"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns",{{"day", type number}, {"month", type number}, {"quarter", type number}, {"year", type number}, {"full_date", type date}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

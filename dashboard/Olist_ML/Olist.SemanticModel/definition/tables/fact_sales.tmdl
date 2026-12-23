@@ -1,0 +1,256 @@
+/// Un article par commande. Additionner price pour le chiffre d'affaires hors port.
+table fact_sales
+	lineageTag: 94845cca-9f94-4c22-a749-2ae847305160
+
+	column sales_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 78b4cbb1-e8e5-4551-9029-2dac40346b33
+		summarizeBy: none
+		sourceColumn: sales_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: string
+		lineageTag: 7bb09985-cb20-42f2-9384-fd81beadbdb6
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_item_id
+		dataType: int64
+		formatString: 0
+		lineageTag: 39029f4a-5a94-48c4-9ed9-d4f6ae987093
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column purchase_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3696dc58-9d8e-42ca-9a6d-504dbdadb248
+		summarizeBy: none
+		sourceColumn: purchase_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column approval_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c0c17ecc-9aad-4b07-96af-07668dcc85c0
+		summarizeBy: none
+		sourceColumn: approval_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column carrier_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 67cbc394-6a46-40e4-951e-a7f33f98392f
+		summarizeBy: none
+		sourceColumn: carrier_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column delivery_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 55c01d97-13df-430f-8dac-cf02ddc27f6b
+		summarizeBy: none
+		sourceColumn: delivery_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column estimated_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6cd1409c-f336-401a-ac9d-48f8b2948d6e
+		summarizeBy: none
+		sourceColumn: estimated_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_geo_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c9910f8f-c3e3-473c-a018-053a25bf7af9
+		summarizeBy: none
+		sourceColumn: customer_geo_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_geo_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c4448bab-aecd-4526-a89d-1f96a9e9bb6a
+		summarizeBy: none
+		sourceColumn: seller_geo_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6e52c3b6-5118-46e5-a661-69bc601aa870
+		summarizeBy: none
+		sourceColumn: customer_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 7bc6803f-480a-4a80-a5e8-365f75dd2efe
+		summarizeBy: none
+		sourceColumn: product_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column seller_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4d46b9a2-1efa-4b8e-8a5f-6a6b542d7982
+		summarizeBy: none
+		sourceColumn: seller_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column status_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0775ce79-fa77-4886-9bc2-a62dd8ba473e
+		summarizeBy: none
+		sourceColumn: status_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column price
+		dataType: double
+		formatString: "R$" #,##0.00
+		lineageTag: 443f9095-2f37-42b5-a723-899d79ab7159
+		summarizeBy: sum
+		sourceColumn: price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column freight_value
+		dataType: double
+		formatString: "R$" #,##0.00
+		lineageTag: 1a3dbf8c-2833-4b5d-ac5d-02f0346c5b26
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column approval_hours
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 906f85b3-efcb-4902-9b8c-aec104b0989b
+		summarizeBy: none
+		sourceColumn: approval_hours
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column preparation_days
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 4d1fbabc-f49e-4dd2-a922-ff3f216f98d5
+		summarizeBy: none
+		sourceColumn: preparation_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column transport_days
+		dataType: double
+		isHidden
+		formatString: 0.00
+		lineageTag: 46160263-b4e4-4ea1-a24d-87698b51f075
+		summarizeBy: none
+		sourceColumn: transport_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column delivery_days
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 93324204-a841-47b9-a3f9-7305307c5a82
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column delay_days
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 4fb215d1-783d-4339-a64b-80f870c3e4e6
+		summarizeBy: none
+		sourceColumn: delay_days
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_late
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 87ea8e58-df23-48e6-b24a-420f2f84f510
+		summarizeBy: none
+		sourceColumn: is_late
+
+		annotation SummarizationSetBy = Automatic
+
+	column review_score
+		dataType: double
+		isHidden
+		formatString: 0
+		lineageTag: e3fcf768-347a-4126-92e7-7b60ca3645cd
+		summarizeBy: none
+		sourceColumn: review_score
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_sales = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "olist_bi"),
+				    dw_fact_sales = Source{[Schema="dw",Item="fact_sales"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(dw_fact_sales,{"dw.dim_date(approval_date_key)", "dw.dim_customer", "dw.dim_date(delivery_date_key)", "dw.dim_date(estimated_date_key)", "dw.dim_date(purchase_date_key)", "dw.dim_geography(seller_geo_key)", "dw.dim_geography(customer_geo_key)", "dw.dim_date(carrier_date_key)", "dw.dim_product", "dw.dim_seller", "dw.dim_status"}),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Removed Columns",{{"price", type number}, {"freight_value", type number}, {"review_score", type number}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

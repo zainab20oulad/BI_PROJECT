@@ -1,0 +1,115 @@
+relationship f1ac599e-0436-4589-9032-3c689fd09c16
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.order_purchase_timestamp
+	toColumn: LocalDateTable_3079be3e-8ba7-4987-8d0a-9209107fadaa.Date
+
+relationship ac72e30a-aca7-4caf-aa1e-89ed18099cde
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.order_approved_at
+	toColumn: LocalDateTable_cd78470e-28e4-4544-b47e-5b8f0d093223.Date
+
+relationship 4095d1fb-5db5-40af-8f8c-5160638396a6
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.order_delivered_carrier_date
+	toColumn: LocalDateTable_2ba6ac22-c58f-48be-9725-7cb0951effe9.Date
+
+relationship cfc904a5-fc08-4d26-9420-7c301ffb8ca7
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.order_delivered_customer_date
+	toColumn: LocalDateTable_f94bf7d1-3b04-45ca-bfc6-d6847c68275b.Date
+
+relationship d657da73-9c24-49a9-a2e6-ae34e9b1a310
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.order_estimated_delivery_date
+	toColumn: LocalDateTable_3360a4a4-1427-4c9d-9856-0bfba972855c.Date
+
+relationship 7a14a1b4-4591-4e72-b9da-ab9f50463d93
+	isActive: false
+	fromColumn: fact_sales.approval_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 3f898bf7-f129-409c-b84d-e166086e2787
+	isActive: false
+	fromColumn: fact_sales.carrier_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 6d7cdf5a-4fc7-45cd-a4df-cc89e9305dd7
+	isActive: false
+	fromColumn: fact_sales.delivery_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship a5476cb9-0d5d-4069-94b9-e0a2eec62f95
+	isActive: false
+	fromColumn: fact_sales.estimated_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship c306e1f4-56b7-478b-936d-7e60d58c58af
+	fromColumn: fact_sales.purchase_date_key
+	toColumn: dim_date.date_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship d13402dd-2754-40ea-ac1f-0c9e6321179c
+	fromColumn: fact_sales.customer_geo_key
+	toColumn: dim_geography.geography_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship ad22fc0f-adb5-412f-8033-2dbd355f2672
+	isActive: false
+	fromColumn: fact_sales.seller_geo_key
+	toColumn: dim_geography.geography_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 0d1f242e-f10b-4292-8355-6bfca095fd17
+	fromColumn: fact_sales.product_key
+	toColumn: dim_product.product_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship 413ed8c6-7996-4ae5-993e-509ecfaf912d
+	fromColumn: fact_sales.seller_key
+	toColumn: dim_seller.seller_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship ad4ac37b-5d4d-4010-b1e9-bcb800648fc8
+	fromColumn: fact_sales.status_key
+	toColumn: dim_status.status_key
+
+	annotation PBI_IsFromSource = FS
+
+relationship d0adc7c1-c98b-50d5-4846-cd54df6fe207
+	fromColumn: fact_sales.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship 92f59828-cd6f-52a0-f863-fe8a74c5c1ec
+	fromColumn: fact_orders.customer_geo_key
+	toColumn: dim_geography.geography_key
+
+relationship 903a61f5-289f-1834-9012-3b4060d5e3b4
+	fromColumn: fact_orders.customer_key
+	toColumn: dim_customer.customer_key
+
+relationship 444d4672-3d1a-1c61-f9eb-6e5c3494a1ae
+	fromColumn: fact_orders.status_key
+	toColumn: dim_status.status_key
+
+relationship f6b63d5d-4d20-403a-8e2c-bad5025e57df
+	joinOnDateBehavior: datePartOnly
+	fromColumn: fact_orders.purchase_date
+	toColumn: LocalDateTable_d1d2673d-2dfa-4455-9fb4-cd1e050a8cf3.Date
+
+relationship b899aad4-6c62-5559-84ab-fd7bfaf533e3
+	fromColumn: fact_orders.purchase_date_key
+	toColumn: dim_date.date_key
+

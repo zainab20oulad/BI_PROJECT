@@ -1,0 +1,36 @@
+/// Statut de la commande. Utiliser ce champ pour filtrer les deux tables de faits.
+table dim_status
+	lineageTag: 292aaff4-e3e5-4a03-801b-df5437e7dd6e
+
+	column status_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1789cdc3-cac1-41fc-9cb3-b3ac9573c2cc
+		summarizeBy: none
+		sourceColumn: status_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_status
+		dataType: string
+		lineageTag: 88306596-cb75-48c5-84e4-e3d7cc962b5a
+		summarizeBy: none
+		sourceColumn: order_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_status = m
+		mode: import
+		source =
+				let
+				    Source = PostgreSQL.Database("localhost:5434", "olist_bi"),
+				    dw_dim_status = Source{[Schema="dw",Item="dim_status"]}[Data],
+				    #"Removed Columns" = Table.RemoveColumns(dw_dim_status,{"dw.fact_sales"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

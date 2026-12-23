@@ -1,0 +1,876 @@
+/// Mesures du rapport. Cette table sans relation sert uniquement au classement des calculs.
+table _Mesures
+	lineageTag: ef13a2fc-d9c1-4d72-b105-a41ea8e50925
+
+	/// Somme des prix des articles hors frais de port, tous statuts par défaut. Arrondi au centime après cumul.
+	measure CA = ROUND(SUM(fact_sales[price]), 2)
+		formatString: "R$" #,##0.00
+		displayFolder: 01 - Ventes
+		lineageTag: 8f8f7b50-4129-4f37-83fe-96cdd12c7744
+
+	/// Toutes les commandes. En présence de filtres de produit ou de vendeur, seules celles qui contiennent un article correspondant sont retenues.
+	measure Commandes =
+			VAR FiltreArticle = ISFILTERED(dim_product) || ISFILTERED(dim_seller)
+			VAR Ids = VALUES(fact_sales[order_id])
+			RETURN
+			    COALESCE(
+			        IF(FiltreArticle,
+			           CALCULATE(COUNTROWS(fact_orders), KEEPFILTERS(TREATAS(Ids, fact_orders[order_id]))),
+			           COUNTROWS(fact_orders)
+			        ), 0
+			    )
+		formatString: #,##0
+		displayFolder: 01 - Ventes
+		lineageTag: ecb9a914-55fb-4121-8de8-094b941825ac
+
+	/// Commandes distinctes ayant au moins une ligne dans les ventes filtrées.
+	measure 'Commandes avec articles' = COALESCE(DISTINCTCOUNT(fact_sales[order_id]), 0)
+		formatString: #,##0
+		displayFolder: 01 - Ventes
+		lineageTag: 00e795b4-da14-4977-ad8c-2505b2954b98
+
+	/// Montant des articles par commande contenant au moins un article.
+	measure 'Panier moyen' = DIVIDE([CA], [Commandes avec articles])
+		formatString: "R$" #,##0.00
+		displayFolder: 01 - Ventes
+		lineageTag: 9dd89aab-8b7d-44aa-a7d1-c659078c5382
+
+	/// Nombre de commandes admissibles au calcul de ponctualité.
+	measure 'Livraisons évaluables' = CALCULATE([Commandes], KEEPFILTERS(fact_orders[eligible_for_punctuality] = TRUE()))
+		formatString: #,##0
+		displayFolder: 02 - Livraison
+		lineageTag: 643f370f-fe9f-40a0-8fbc-973bf9f7b391
+
+	/// Commandes évaluables livrées après la date estimée.
+	measure Retards = CALCULATE([Livraisons évaluables], KEEPFILTERS(fact_orders[is_late] = TRUE()))
+		formatString: #,##0
+		displayFolder: 02 - Livraison
+		lineageTag: d5875c4d-4e6b-46eb-860f-245719c67360
+
+	/// Part des commandes en retard parmi les livraisons évaluables.
+	measure 'Taux de retard' = DIVIDE([Retards], [Livraisons évaluables])
+		formatString: 0.00%
+		displayFolder: 02 - Livraison
+		lineageTag: c2f49e5c-a859-4400-9e74-5fc56b48a400
+
+	/// Commandes annulées, même sans article en absence de filtre produit et vendeur.
+	measure Annulations = CALCULATE([Commandes], KEEPFILTERS(dim_status[order_status] = "canceled"))
+		formatString: #,##0
+		displayFolder: 02 - Livraison
+		lineageTag: dccc9f84-db09-4ddf-8236-68c6384f0627
+
+	/// Part des commandes annulées dans la sélection.
+	measure 'Taux annulation' = DIVIDE([Annulations], [Commandes])
+		formatString: 0.00%
+		displayFolder: 02 - Livraison
+		lineageTag: 6fe85ab7-73fa-4909-a6f6-b75476c6e97e
+
+	/// Une note par commande évaluée. Les commandes sans note sont exclues de la moyenne.
+	measure 'Note moyenne' =
+			VAR FiltreArticle = ISFILTERED(dim_product) || ISFILTERED(dim_seller)
+			VAR Ids = VALUES(fact_sales[order_id])
+			RETURN
+			    IF(FiltreArticle,
+			       CALCULATE(AVERAGE(fact_orders[review_score]), KEEPFILTERS(TREATAS(Ids, fact_orders[order_id]))),
+			       AVERAGE(fact_orders[review_score])
+			    )
+		formatString: 0.00
+		displayFolder: 03 - Satisfaction
+		lineageTag: f695a205-c964-4d4e-b4ee-7d44b5b7b2de
+
+	/// Nombre de commandes avec une note valide.
+	measure Avis = CALCULATE([Commandes], KEEPFILTERS(fact_orders[review_score] >= 1))
+		formatString: #,##0
+		displayFolder: 03 - Satisfaction
+		lineageTag: f1b8e33d-f50b-4596-acce-eeb2095ef6e3
+
+	/// Part des commandes évaluées ayant une note de 1 ou 2 sur 5.
+	measure 'Taux de mécontentement' = DIVIDE(CALCULATE([Avis], KEEPFILTERS(fact_orders[review_score] <= 2)), [Avis])
+		formatString: 0.00%
+		displayFolder: 03 - Satisfaction
+		lineageTag: 85fff611-1797-488e-b52c-7091654584f8
+
+	/// Au moins 20 commandes et une note moyenne brute strictement inférieure à 3 dans la sélection.
+	measure 'Vendeurs à surveiller' = COALESCE(COUNTROWS(FILTER(FILTER(VALUES(dim_seller[seller_id]), [Commandes avec articles] >= 20), VAR NoteVendeur = [Note moyenne] RETURN NOT ISBLANK(NoteVendeur) && NoteVendeur < 3)), 0)
+		formatString: #,##0
+		displayFolder: 04 - Vendeurs
+		lineageTag: 05518cb9-7193-4f8b-b7e6-707c6ecc7f1f
+
+	/// Identifiants clients distincts du périmètre courant, y compris les commandes non livrées.
+	measure 'Clients uniques' =
+			VAR FiltreArticle = ISFILTERED(dim_product) || ISFILTERED(dim_seller)
+			VAR Ids = VALUES(fact_sales[order_id])
+			RETURN
+			    COALESCE(
+			        IF(FiltreArticle,
+			           CALCULATE(DISTINCTCOUNTNOBLANK(fact_orders[customer_unique_id]), KEEPFILTERS(TREATAS(Ids, fact_orders[order_id]))),
+			           DISTINCTCOUNTNOBLANK(fact_orders[customer_unique_id])
+			        ), 0
+			    )
+		formatString: #,##0
+		displayFolder: 05 - Clients
+		lineageTag: 090d2897-e8c5-4f6c-a86f-5ef074ff02e4
+
+	/// Nombre de lignes dans la table des articles.
+	measure 'Lignes de vente' = COALESCE(COUNTROWS(fact_sales),0)
+		formatString: #,##0
+		displayFolder: 07 - Contrôles
+		lineageTag: 8205c111-a151-4cda-a67f-424de56c69bb
+
+	/// Aucune catégorie ni aucun vendeur ne peut être associé à ces commandes. Valeur vide sous filtre de produit ou de vendeur.
+	measure 'Commandes sans article' = IF(ISFILTERED(dim_product) || ISFILTERED(dim_seller), BLANK(), CALCULATE([Commandes], KEEPFILTERS(fact_orders[item_count] = 0)))
+		formatString: #,##0
+		displayFolder: 07 - Contrôles
+		lineageTag: 3142a644-c6c2-4400-9e6a-a21406988bd3
+
+	/// Pour un mois civil sélectionné, renvoie le CA du mois civil précédent. Utiliser sur un axe year_month.
+	measure 'CA mois précédent' =
+			VAR DateMax = MAX(dim_date[full_date])
+			VAR Debut = EOMONTH(DateMax, -2) + 1
+			VAR Fin = EOMONTH(DateMax, -1)
+			RETURN IF(HASONEVALUE(dim_date[year_month]) && NOT ISBLANK(DateMax),
+			    CALCULATE([CA], FILTER(ALL(dim_date), dim_date[full_date] >= Debut && dim_date[full_date] <= Fin)))
+		formatString: "R$" #,##0.00
+		displayFolder: 01 - Ventes
+		lineageTag: 75e51362-4786-4557-a916-e21e14c136ec
+
+	/// Variation par rapport au mois civil précédent, vide en absence de base. Comparer des mois entiers.
+	measure 'Évolution mensuelle du CA' = VAR Actuel = [CA] VAR Precedent = [CA mois précédent] RETURN IF(NOT ISBLANK(Actuel) && NOT ISBLANK(Precedent), DIVIDE(Actuel-Precedent,Precedent))
+		formatString: 0.00%
+		displayFolder: 01 - Ventes
+		lineageTag: 14fe2a16-c4db-4a5f-af0a-32ed96fa92b9
+
+	/// Durée entre achat et livraison. Une observation par commande éligible avec durée valide.
+	measure 'Délai moyen de livraison' =
+			VAR FiltreArticle = ISFILTERED(dim_product) || ISFILTERED(dim_seller)
+			VAR Ids = VALUES(fact_sales[order_id])
+			RETURN
+			    IF(FiltreArticle,
+			       CALCULATE(CALCULATE(AVERAGE(fact_orders[delivery_days]), KEEPFILTERS(fact_orders[eligible_for_delivery_duration] = TRUE())), KEEPFILTERS(TREATAS(Ids, fact_orders[order_id]))),
+			       CALCULATE(AVERAGE(fact_orders[delivery_days]), KEEPFILTERS(fact_orders[eligible_for_delivery_duration] = TRUE()))
+			    )
+		formatString: 0.00 "j"
+		displayFolder: 02 - Livraison
+		lineageTag: 6daebbd1-870c-44a3-b649-eadb85dbf1fd
+
+	/// Pour la comparaison par tranche, ces notes concernent uniquement les commandes de ponctualité connue.
+	measure 'Note des livraisons évaluables' = CALCULATE([Note moyenne], KEEPFILTERS(fact_orders[eligible_for_punctuality] = TRUE()))
+		formatString: 0.00
+		displayFolder: 03 - Satisfaction
+		lineageTag: 0b62cde1-d2c2-43c6-8624-80bb4a67624e
+
+	/// Livraison effectuée à la date prévue ou avant.
+	measure 'Note à temps' = CALCULATE([Note des livraisons évaluables], KEEPFILTERS(fact_orders[is_late] = FALSE()))
+		formatString: 0.00
+		displayFolder: 03 - Satisfaction
+		lineageTag: 06996263-1c60-408e-8b11-969a4db76145
+
+	/// Livraison effectuée après la date prévue.
+	measure 'Note en retard' = CALCULATE([Note des livraisons évaluables], KEEPFILTERS(fact_orders[is_late] = TRUE()))
+		formatString: 0.00
+		displayFolder: 03 - Satisfaction
+		lineageTag: c796150e-916a-411b-acce-ee8b56eb550f
+
+	/// Note à temps moins note en retard. Les deux groupes doivent avoir au moins un avis.
+	measure 'Écart de satisfaction' = VAR Ponctuel = [Note à temps] VAR Tardif = [Note en retard] RETURN IF(NOT ISBLANK(Ponctuel) && NOT ISBLANK(Tardif), Ponctuel - Tardif)
+		formatString: 0.00 "pts"
+		displayFolder: 03 - Satisfaction
+		lineageTag: a0974b14-3828-42f0-a742-22ebe3d31a1d
+
+	/// Sur un tableau par seller_id, filtrer cette mesure sur 1. Le seuil utilise la note brute sans arrondi.
+	measure 'Vendeur à surveiller' = IF(HASONEVALUE(dim_seller[seller_id]), VAR NoteVendeur = [Note moyenne] RETURN IF([Commandes avec articles] >= 20 && NOT ISBLANK(NoteVendeur) && NoteVendeur < 3, 1, 0))
+		formatString: 0
+		displayFolder: 04 - Vendeurs
+		lineageTag: 07793393-f6a1-4df3-9d38-2bd31d22fc22
+
+	/// CA par jour des trois mois précédents × jours du mois sélectionné. Hors port, tous statuts. Repère historique mobile par mois d’achat, sans correction saisonnière. Un mois entier. Ventes globales chaque jour des quatre mois et au moins 30 observations de [Commandes avec articles] par mois dans la sélection.
+	measure 'Objectif CA' =
+			VAR FinMois = EOMONTH(MAX(dim_date[full_date]), 0)
+			VAR JoursMois = DAY(FinMois)
+			VAR DebutRef = EOMONTH(FinMois, -4) + 1
+			VAR FinRef = EOMONTH(FinMois, -1)
+			VAR JoursRef = INT(FinRef - DebutRef) + 1
+			VAR MoisEntier =
+			    HASONEVALUE(dim_date[year_month])
+			    && COUNTROWS(dim_date) = JoursMois
+			VAR PeriodeRef =
+			    FILTER(ALL(dim_date), dim_date[full_date] >= DebutRef && dim_date[full_date] <= FinRef)
+			VAR JoursAvecVentes =
+			    CALCULATE(
+			        DISTINCTCOUNT(fact_sales[purchase_date_key]),
+			        REMOVEFILTERS(),
+			        FILTER(ALL(dim_date), dim_date[full_date] >= DebutRef && dim_date[full_date] <= FinMois)
+			    )
+			VAR Seuil = 30
+			VAR MinimumHistorique =
+			    MINX(
+			        {1, 2, 3},
+			        VAR Recul = [Value]
+			        VAR FinPeriode = EOMONTH(FinMois, -Recul)
+			        VAR DebutPeriode = EOMONTH(FinPeriode, -1) + 1
+			        RETURN COALESCE(
+			            CALCULATE([Commandes avec articles],
+			                FILTER(ALL(dim_date), dim_date[full_date] >= DebutPeriode && dim_date[full_date] <= FinPeriode)
+			            ), 0
+			        )
+			    )
+			RETURN
+			    IF(
+			        MoisEntier && JoursAvecVentes = JoursMois + JoursRef
+			        && [Commandes avec articles] >= Seuil && MinimumHistorique >= Seuil,
+			        DIVIDE(CALCULATE([CA], PeriodeRef) * JoursMois, JoursRef)
+			    )
+		formatString: "R$" #,##0.00
+		displayFolder: 06 - Objectifs
+		lineageTag: 178a3ca2-d8c6-4caf-8358-e6c54447cb5e
+
+	/// (Réalisé − objectif) / objectif. Vide si la référence est absente ou nulle.
+	measure 'Écart CA %' =
+			VAR Actuel = [CA]
+			VAR Cible = [Objectif CA]
+			RETURN IF(
+			    NOT ISBLANK(Actuel) && NOT ISBLANK(Cible),
+			    DIVIDE(Actuel - Cible, Cible)
+			)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 06 - Objectifs
+		lineageTag: 74c725c5-fa81-42ce-b1a1-320a5baf8d47
+
+	/// Règle proposée pour la mise en forme conditionnelle. Vert si objectif atteint, orange si baisse jusqu’à 5 % inclus, rouge au-delà. Gris si comparaison indisponible.
+	measure 'Couleur CA' =
+			VAR EcartKPI = ROUND([Écart CA %], 10)
+			RETURN SWITCH(
+			    TRUE(),
+			    ISBLANK([Écart CA %]), "#94A3B8",
+			    EcartKPI >= 0, "#16A34A",
+			    EcartKPI >= -0.05, "#F59E0B",
+			    "#DC2626"
+			)
+		displayFolder: 06 - Objectifs
+		lineageTag: 91cdbca8-1e88-41cd-a4b8-9f3a1c6487db
+
+	/// Somme des prix sur trois mois / nombre de commandes avec articles sur la même période. Repère historique mobile par mois d’achat, sans correction saisonnière. Un mois entier. Ventes globales chaque jour des quatre mois et au moins 30 observations de [Commandes avec articles] par mois dans la sélection.
+	measure 'Objectif panier moyen' =
+			VAR FinMois = EOMONTH(MAX(dim_date[full_date]), 0)
+			VAR JoursMois = DAY(FinMois)
+			VAR DebutRef = EOMONTH(FinMois, -4) + 1
+			VAR FinRef = EOMONTH(FinMois, -1)
+			VAR JoursRef = INT(FinRef - DebutRef) + 1
+			VAR MoisEntier =
+			    HASONEVALUE(dim_date[year_month])
+			    && COUNTROWS(dim_date) = JoursMois
+			VAR PeriodeRef =
+			    FILTER(ALL(dim_date), dim_date[full_date] >= DebutRef && dim_date[full_date] <= FinRef)
+			VAR JoursAvecVentes =
+			    CALCULATE(
+			        DISTINCTCOUNT(fact_sales[purchase_date_key]),
+			        REMOVEFILTERS(),
+			        FILTER(ALL(dim_date), dim_date[full_date] >= DebutRef && dim_date[full_date] <= FinMois)
+			    )
+			VAR Seuil = 30
+			VAR MinimumHistorique =
+			    MINX(
+			        {1, 2, 3},
+			        VAR Recul = [Value]
+			        VAR FinPeriode = EOMONTH(FinMois, -Recul)
+			        VAR DebutPeriode = EOMONTH(FinPeriode, -1) + 1
+			        RETURN COALESCE(
+			            CALCULATE([Commandes avec articles],
+			                FILTER(ALL(dim_date), dim_date[full_date] >= DebutPeriode && dim_date[full_date] <= FinPeriode)
+			            ), 0
+			        )
+			    )
+			RETURN
+			    IF(
+			        MoisEntier && JoursAvecVentes = JoursMois + JoursRef
+			        && [Commandes avec articles] >= Seuil && MinimumHistorique >= Seuil,
+			        CALCULATE([Panier moyen], PeriodeRef)
+			    )
+		formatString: "R$" #,##0.00
+		displayFolder: 06 - Objectifs
+		lineageTag: df62231f-adc7-4657-8e09-93504bce4e06
+
+	/// (Réalisé − objectif) / objectif. Vide si la référence est absente ou nulle.
+	measure 'Écart panier moyen %' =
+			VAR Actuel = [Panier moyen]
+			VAR Cible = [Objectif panier moyen]
+			RETURN IF(
+			    NOT ISBLANK(Actuel) && NOT ISBLANK(Cible),
+			    DIVIDE(Actuel - Cible, Cible)
+			)
+		formatString: +0.00%;-0.00%;0.00%
+		displayFolder: 06 - Objectifs
+		lineageTag: 686ba73f-b874-4826-bdb6-0aef33ded024
+
+	/// Règle proposée pour la mise en forme conditionnelle. Vert si objectif atteint, orange si baisse jusqu’à 5 % inclus, rouge au-delà. Gris si comparaison indisponible.
+	measure 'Couleur panier moyen' =
+			VAR EcartKPI = ROUND([Écart panier moyen %], 10)
+			RETURN SWITCH(
+			    TRUE(),
+			    ISBLANK([Écart panier moyen %]), "#94A3B8",
+			    EcartKPI >= 0, "#16A34A",
+			    EcartKPI >= -0.05, "#F59E0B",
+			    "#DC2626"
+			)
+		displayFolder: 06 - Objectifs
+		lineageTag: c6ce208d-2cf2-4a81-adfb-334c2529bfc6
+
+	/// Retards sur trois mois / livraisons évaluables des trois mois. Une valeur plus basse est préférable. Repère historique mobile par mois d’achat, sans correction saisonnière. Un mois entier. Ventes globales chaque jour des quatre mois et au moins 30 observations de [Livraisons évaluables] par mois dans la sélection.
+	measure 'Objectif taux de retard' =
+			VAR FinMois = EOMONTH(MAX(dim_date[full_date]), 0)
+			VAR JoursMois = DAY(FinMois)
+			VAR DebutRef = EOMONTH(FinMois, -4) + 1
+			VAR FinRef = EOMONTH(FinMois, -1)
+			VAR JoursRef = INT(FinRef - DebutRef) + 1
+			VAR MoisEntier =
+			    HASONEVALUE(dim_date[year_month])
+			    && COUNTROWS(dim_date) = JoursMois
+			VAR PeriodeRef =
+			    FILTER(ALL(dim_date), dim_date[full_date] >= DebutRef && dim_date[full_date] <= FinRef)
+			VAR JoursAvecVentes =
+			    CALCULATE(
+			        DISTINCTCOUNT(fact_sales[purchase_date_key]),
+			        REMOVEFILTERS(),
+			        FILTER(ALL(dim_date), dim_date[full_date] >= DebutRef && dim_date[full_date] <= FinMois)
+			    )
+			VAR Seuil = 30
+			VAR MinimumHistorique =
+			    MINX(
+			        {1, 2, 3},
+			        VAR Recul = [Value]
+			        VAR FinPeriode = EOMONTH(FinMois, -Recul)
+			        VAR DebutPeriode = EOMONTH(FinPeriode, -1) + 1
+			        RETURN COALESCE(
+			            CALCULATE([Livraisons évaluables],
+			                FILTER(ALL(dim_date), dim_date[full_date] >= DebutPeriode && dim_date[full_date] <= FinPeriode)
+			            ), 0
+			        )
+			    )
+			RETURN
+			    IF(
+			        MoisEntier && JoursAvecVentes = JoursMois + JoursRef
+			        && [Livraisons évaluables] >= Seuil && MinimumHistorique >= Seuil,
+			        CALCULATE([Taux de retard], PeriodeRef)
+			    )
+		formatString: 0.00%
+		displayFolder: 06 - Objectifs
+		lineageTag: 94646b8c-fe47-42b1-a99a-5f8977ef478f
+
+	/// Réalisé moins objectif, en points de pourcentage. Une valeur négative est favorable.
+	measure 'Écart taux de retard' =
+			VAR Actuel = [Taux de retard]
+			VAR Cible = [Objectif taux de retard]
+			RETURN IF(
+			    NOT ISBLANK(Actuel) && NOT ISBLANK(Cible),
+			    100 * (Actuel - Cible)
+			)
+		formatString: +0.00" pp";-0.00" pp";0.00" pp"
+		displayFolder: 06 - Objectifs
+		lineageTag: f82949ac-702d-4240-865b-95170ed1a2ff
+
+	/// Règle proposée pour la mise en forme conditionnelle. Vert si objectif atteint, orange si dépassement jusqu’à 1 point de pourcentage, rouge au-delà. Gris si comparaison indisponible.
+	measure 'Couleur taux de retard' =
+			VAR EcartKPI = ROUND([Écart taux de retard], 10)
+			RETURN SWITCH(
+			    TRUE(),
+			    ISBLANK([Écart taux de retard]), "#94A3B8",
+			    EcartKPI <= 0, "#16A34A",
+			    EcartKPI <= 1, "#F59E0B",
+			    "#DC2626"
+			)
+		displayFolder: 06 - Objectifs
+		lineageTag: 99fbef37-1cae-4bd3-b63e-659d97f6e188
+
+	/// Moyenne des notes des trois mois précédents. Une seule note par commande évaluée. Repère historique mobile par mois d’achat, sans correction saisonnière. Un mois entier. Ventes globales chaque jour des quatre mois et au moins 30 observations de [Avis] par mois dans la sélection.
+	measure 'Objectif note moyenne' =
+			VAR FinMois = EOMONTH(MAX(dim_date[full_date]), 0)
+			VAR JoursMois = DAY(FinMois)
+			VAR DebutRef = EOMONTH(FinMois, -4) + 1
+			VAR FinRef = EOMONTH(FinMois, -1)
+			VAR JoursRef = INT(FinRef - DebutRef) + 1
+			VAR MoisEntier =
+			    HASONEVALUE(dim_date[year_month])
+			    && COUNTROWS(dim_date) = JoursMois
+			VAR PeriodeRef =
+			    FILTER(ALL(dim_date), dim_date[full_date] >= DebutRef && dim_date[full_date] <= FinRef)
+			VAR JoursAvecVentes =
+			    CALCULATE(
+			        DISTINCTCOUNT(fact_sales[purchase_date_key]),
+			        REMOVEFILTERS(),
+			        FILTER(ALL(dim_date), dim_date[full_date] >= DebutRef && dim_date[full_date] <= FinMois)
+			    )
+			VAR Seuil = 30
+			VAR MinimumHistorique =
+			    MINX(
+			        {1, 2, 3},
+			        VAR Recul = [Value]
+			        VAR FinPeriode = EOMONTH(FinMois, -Recul)
+			        VAR DebutPeriode = EOMONTH(FinPeriode, -1) + 1
+			        RETURN COALESCE(
+			            CALCULATE([Avis],
+			                FILTER(ALL(dim_date), dim_date[full_date] >= DebutPeriode && dim_date[full_date] <= FinPeriode)
+			            ), 0
+			        )
+			    )
+			RETURN
+			    IF(
+			        MoisEntier && JoursAvecVentes = JoursMois + JoursRef
+			        && [Avis] >= Seuil && MinimumHistorique >= Seuil,
+			        CALCULATE([Note moyenne], PeriodeRef)
+			    )
+		formatString: 0.00
+		displayFolder: 06 - Objectifs
+		lineageTag: f5bc6f68-857d-43ba-9d07-c4b39c86ce21
+
+	/// Réalisé moins objectif, en points de note sur 5.
+	measure 'Écart note moyenne' =
+			VAR Actuel = [Note moyenne]
+			VAR Cible = [Objectif note moyenne]
+			RETURN IF(
+			    NOT ISBLANK(Actuel) && NOT ISBLANK(Cible),
+			    Actuel - Cible
+			)
+		formatString: +0.00" pts";-0.00" pts";0.00" pts"
+		displayFolder: 06 - Objectifs
+		lineageTag: b49faed8-eaaa-4b0c-8582-69fb3932a0c4
+
+	/// Règle proposée pour la mise en forme conditionnelle. Vert si objectif atteint, orange si baisse jusqu’à 0,20 point inclus, rouge au-delà. Gris si comparaison indisponible.
+	measure 'Couleur note moyenne' =
+			VAR EcartKPI = ROUND([Écart note moyenne], 10)
+			RETURN SWITCH(
+			    TRUE(),
+			    ISBLANK([Écart note moyenne]), "#94A3B8",
+			    EcartKPI >= 0, "#16A34A",
+			    EcartKPI >= -0.20, "#F59E0B",
+			    "#DC2626"
+			)
+		displayFolder: 06 - Objectifs
+		lineageTag: 7964b915-6439-4206-b5bf-6bfb1da5908b
+
+	/// Valeur CA
+	measure 'Valeur CA' = IF(ISBLANK([CA]),"—",FORMAT([CA],"#,##0","fr-FR") & " R$")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: d2bc42b7-c3ff-46bb-a7e9-3e8d439fb467
+
+	/// Cible CA
+	measure 'Cible CA' = IF(ISBLANK([Objectif CA]),"Cible indisponible","Cible " & FORMAT([Objectif CA],"#,##0","fr-FR") & " R$")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 14db8e60-2722-4a28-b059-742f9b1a7e77
+
+	/// Badge CA
+	measure 'Badge CA' = VAR DeltaVal = [Écart CA %] RETURN IF(ISBLANK(DeltaVal),"—", IF(DeltaVal>0,"↗ +",IF(DeltaVal<0,"↘ −","")) & FORMAT(ABS(DeltaVal),"0.00%","fr-FR") & "")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: d7aa8f89-bcca-4432-8750-cc14391a031d
+
+	/// Encre CA
+	measure 'Encre CA' = SWITCH([Couleur CA], "#16A34A","#126B4D","#F59E0B","#925805","#DC2626","#B33846","#60667A")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 4dc75427-f901-4150-8afb-9376673d6a3e
+
+	/// Pastille CA
+	measure 'Pastille CA' = SWITCH([Couleur CA], "#16A34A","#DCF5EA","#F59E0B","#FFF0D6","#DC2626","#FCE6E7","#EEF0F5")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: f82e291d-f05f-4ad7-972e-d5075245149a
+
+	/// Valeur Panier
+	measure 'Valeur Panier' = IF(ISBLANK([Panier moyen]),"—",FORMAT([Panier moyen],"#,##0.00","fr-FR") & " R$")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 9cb8f7cf-ea9b-4786-a4fb-831dfb3ad0ae
+
+	/// Cible Panier
+	measure 'Cible Panier' = IF(ISBLANK([Objectif panier moyen]),"Cible indisponible","Cible " & FORMAT([Objectif panier moyen],"#,##0.00","fr-FR") & " R$")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 34dece10-8cc7-47ef-a839-3bcb21c10b45
+
+	/// Badge Panier
+	measure 'Badge Panier' = VAR DeltaVal = [Écart panier moyen %] RETURN IF(ISBLANK(DeltaVal),"—", IF(DeltaVal>0,"↗ +",IF(DeltaVal<0,"↘ −","")) & FORMAT(ABS(DeltaVal),"0.00%","fr-FR") & "")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: fe9703cf-65cc-48b6-83b6-690777403d89
+
+	/// Encre Panier
+	measure 'Encre Panier' = SWITCH([Couleur panier moyen], "#16A34A","#126B4D","#F59E0B","#925805","#DC2626","#B33846","#60667A")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 1ba02673-d28d-42e3-b40b-58f46395ab37
+
+	/// Pastille Panier
+	measure 'Pastille Panier' = SWITCH([Couleur panier moyen], "#16A34A","#DCF5EA","#F59E0B","#FFF0D6","#DC2626","#FCE6E7","#EEF0F5")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: a0b87828-7253-47ae-b295-b66716190234
+
+	/// Valeur Retard
+	measure 'Valeur Retard' = IF(ISBLANK([Taux de retard]),"—",FORMAT([Taux de retard],"0.00%","fr-FR") & "")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 2459a8cf-e8b4-4571-a5e0-42af165679fc
+
+	/// Cible Retard
+	measure 'Cible Retard' = IF(ISBLANK([Objectif taux de retard]),"Cible indisponible","Cible " & FORMAT([Objectif taux de retard],"0.00%","fr-FR") & "")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 18c7d11d-4ce7-4c84-b8b8-81af67111939
+
+	/// Badge Retard
+	measure 'Badge Retard' = VAR DeltaVal = [Écart taux de retard] RETURN IF(ISBLANK(DeltaVal),"—", IF(DeltaVal>0,"↗ +",IF(DeltaVal<0,"↘ −","")) & FORMAT(ABS(DeltaVal),"0.00","fr-FR") & " pp")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: a02591e4-f361-4534-8266-8f580693103d
+
+	/// Encre Retard
+	measure 'Encre Retard' = SWITCH([Couleur taux de retard], "#16A34A","#126B4D","#F59E0B","#925805","#DC2626","#B33846","#60667A")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: d2392008-1eed-479f-b5bb-938835e08da6
+
+	/// Pastille Retard
+	measure 'Pastille Retard' = SWITCH([Couleur taux de retard], "#16A34A","#DCF5EA","#F59E0B","#FFF0D6","#DC2626","#FCE6E7","#EEF0F5")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: a23390ca-c510-4d71-b144-36b7ae809a0f
+
+	/// Valeur Note
+	measure 'Valeur Note' = IF(ISBLANK([Note moyenne]),"—",FORMAT([Note moyenne],"0.00","fr-FR") & " / 5")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: d7c885d9-fd7e-41b9-87b6-82334e1cd8d4
+
+	/// Cible Note
+	measure 'Cible Note' = IF(ISBLANK([Objectif note moyenne]),"Cible indisponible","Cible " & FORMAT([Objectif note moyenne],"0.00","fr-FR") & " / 5")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 752c57f7-eb8e-4fb5-b256-3f9c62fcccda
+
+	/// Badge Note
+	measure 'Badge Note' = VAR DeltaVal = [Écart note moyenne] RETURN IF(ISBLANK(DeltaVal),"—", IF(DeltaVal>0,"↗ +",IF(DeltaVal<0,"↘ −","")) & FORMAT(ABS(DeltaVal),"0.00","fr-FR") & " pt")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 2693e5e3-926e-4bb0-b290-3dd0bf187b44
+
+	/// Encre Note
+	measure 'Encre Note' = SWITCH([Couleur note moyenne], "#16A34A","#126B4D","#F59E0B","#925805","#DC2626","#B33846","#60667A")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: c3b2f502-2b15-47a9-a59d-5a0d87b1e6c9
+
+	/// Pastille Note
+	measure 'Pastille Note' = SWITCH([Couleur note moyenne], "#16A34A","#DCF5EA","#F59E0B","#FFF0D6","#DC2626","#FCE6E7","#EEF0F5")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: a48a31b7-ba19-488c-862c-34a22873801f
+
+	/// Les douze mois se terminant au mois sélectionné, ou toute la période sans sélection.
+	measure 'Série mensuelle' =
+			VAR Dernier = MAX(dim_date[full_date])
+			VAR MoisAxe = SELECTEDVALUE('Axe mensuel'[Mois])
+			VAR ModeChoisi = SELECTEDVALUE(Tendance[Indicateur],"CA")
+			VAR Debut = IF(HASONEVALUE(dim_date[year_month]),FORMAT(EOMONTH(Dernier,-12)+1,"yyyy-MM"),MIN(dim_date[year_month]))
+			RETURN IF(NOT ISBLANK(MoisAxe) && MoisAxe >= Debut && MoisAxe <= FORMAT(Dernier,"yyyy-MM"),
+			CALCULATE(SWITCH(ModeChoisi,"CA",[CA],"Panier moyen",[Panier moyen],"Commandes",IF([Commandes]>0,[Commandes])),REMOVEFILTERS(dim_date),dim_date[year_month]=MoisAxe))
+		formatString: #,##0.##
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 4cec3bb4-575b-459c-b86d-c065b16bc02b
+
+	/// Variation affichée
+	measure 'Variation affichée' =
+			VAR Choix=SELECTEDVALUE(Tendance[Indicateur],"CA")
+			VAR FinPeriode=EOMONTH(MAX(dim_date[full_date]),0)
+			VAR Actuel=SWITCH(Choix,"Commandes",[Commandes],"Panier moyen",[Panier moyen],[CA])
+			VAR Precedent=CALCULATE(SWITCH(Choix,"Commandes",[Commandes],"Panier moyen",[Panier moyen],[CA]),FILTER(ALL(dim_date),dim_date[full_date]>EOMONTH(FinPeriode,-2) && dim_date[full_date]<=EOMONTH(FinPeriode,-1)))
+			VAR DeltaVal=DIVIDE(Actuel-Precedent,Precedent)
+			RETURN IF(HASONEVALUE(dim_date[year_month]) && NOT ISBLANK(Actuel) && NOT ISBLANK(DeltaVal) && FinPeriode>=DATE(2017,3,31) && FinPeriode<=DATE(2018,7,31),FORMAT(DeltaVal,"+0.00%;-0.00%;0.00%","fr-FR") & " sur un mois","")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 70e56b0a-e4f1-4d57-9e66-6ebf0dfa0a45
+
+	/// Part de la catégorie dans les ventes du territoire et de la période.
+	measure 'Part du CA' = DIVIDE([CA],CALCULATE([CA],REMOVEFILTERS(dim_product)))
+		formatString: 0.00%
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 21258bed-f6f8-42af-9fd7-55eb2cdca664
+
+	/// Résumé ventes
+	measure 'Résumé ventes' =
+			VAR Zone=TOPN(1,FILTER(VALUES(dim_geography[Région]),NOT ISBLANK([CA])),[CA],DESC,dim_geography[Région],ASC)
+			RETURN FORMAT([Commandes],"#,##0","fr-FR") & " commandes    •    " & FORMAT([Commandes avec articles],"#,##0","fr-FR") & " avec articles" & IF(COUNTROWS(Zone)>0,"    •    " & MAXX(Zone,dim_geography[Région]) & "   " & FORMAT(DIVIDE(MAXX(Zone,[CA]),[CA]),"0.0%","fr-FR") & " du CA","")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 4d23e755-075b-42a0-873e-03f857df0ab6
+
+	/// Vendeurs évalués
+	measure 'Vendeurs évalués' = COUNTROWS(FILTER(VALUES(dim_seller[Vendeur]),[Commandes avec articles]>=20))+0
+		formatString: #,##0
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: eebaec39-888e-44f0-b464-c20bca533e51
+
+	/// Vendeurs suivis
+	measure 'Vendeurs suivis' = COUNTROWS(FILTER(VALUES(dim_seller[Vendeur]),[Commandes avec articles]>=20 && NOT ISBLANK([Note moyenne]) && [Note moyenne]<3))+0
+		formatString: #,##0
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: aa3c4b65-fabd-43cd-ba52-90eae0fd8327
+
+	/// Libellé vendeurs
+	measure 'Libellé vendeurs' = "Sur " & FORMAT([Vendeurs évalués],"#,##0","fr-FR") & " avec au moins 20 commandes"
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 92e8d144-cc39-477c-998b-9462c9064956
+
+	/// Sélection suivi
+	measure 'Sélection suivi' = IF([Commandes avec articles]>=20 && NOT ISBLANK([Note moyenne]) && [Note moyenne]<3,1)
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: a1a5c747-d704-4534-9363-e4aedbbf6edb
+
+	/// Rang dans État
+	measure 'Rang dans État' =
+			VAR Montant=[CA]
+			VAR Zone=SELECTEDVALUE(dim_seller[État vendeur])
+			RETURN IF(NOT ISBLANK(Montant) && NOT ISBLANK(Zone), RANKX(CALCULATETABLE(VALUES(dim_seller[Vendeur]),REMOVEFILTERS(dim_seller[Vendeur]),dim_seller[État vendeur]=Zone),[CA],Montant,DESC,SKIP))
+		formatString: 0
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: e475adcb-2bef-4058-9961-61ffec19825f
+
+	/// Bilan ponctualité
+	measure 'Bilan ponctualité' = FORMAT([Livraisons évaluables],"#,##0","fr-FR") & " évaluables    •    " & IF([Livraisons évaluables]>0,FORMAT([Taux de retard],"0.00%","fr-FR") & " en retard","—")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 675b4d12-f1a1-44b8-956e-ba7f7c00f10f
+
+	/// Bilan avis
+	measure 'Bilan avis' =
+			VAR N1=CALCULATE([Avis],KEEPFILTERS(fact_orders[eligible_for_punctuality]=TRUE()),KEEPFILTERS(fact_orders[is_late]=FALSE()))
+			VAR N2=CALCULATE([Avis],KEEPFILTERS(fact_orders[eligible_for_punctuality]=TRUE()),KEEPFILTERS(fact_orders[is_late]=TRUE()))
+			RETURN IF(N1*N2>0,"À temps   " & FORMAT([Note à temps],"0.00","fr-FR") & "/5  (" & FORMAT(N1,"#,##0","fr-FR") & " avis)      •      En retard   " & FORMAT([Note en retard],"0.00","fr-FR") & "/5  (" & FORMAT(N2,"#,##0","fr-FR") & " avis)      •      Association observée, sans preuve de causalité.","Chaque groupe doit comporter au moins un avis.")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: ec7a3e83-175c-41a4-becf-da6152ca08a1
+
+	/// Carte Délai moyen de livraison
+	measure 'Carte Délai moyen de livraison' = IF(ISBLANK([Délai moyen de livraison]),"—",FORMAT([Délai moyen de livraison]*1,"0.00","fr-FR") & " jours")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: f5821cb5-933c-4a13-afc3-45a36c7efc70
+
+	/// Carte Taux de mécontentement
+	measure 'Carte Taux de mécontentement' = IF(ISBLANK([Taux de mécontentement]),"—",FORMAT([Taux de mécontentement]*100,"0.00","fr-FR") & " %")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 2e41e9fd-682a-4c0f-a6ba-c4711fc9248a
+
+	/// Carte Écart de satisfaction
+	measure 'Carte Écart de satisfaction' = IF(ISBLANK([Écart de satisfaction]),"—",FORMAT([Écart de satisfaction]*1,"0.00","fr-FR") & " pts")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 16c3268d-4484-4915-9283-12d2dadf059e
+
+	/// Retard couleur
+	measure 'Retard couleur' = IF([Livraisons évaluables]<30,"#75798A","#5846AD")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 2ceeec40-e4c3-4fb9-bd1c-2702f7727e41
+
+	/// Part retards visibles
+	measure 'Part retards visibles' = IF([Livraisons évaluables]>0,[Taux de retard])
+		formatString: 0.00%
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: b0fd5411-130b-430e-b6af-596e6bef91ca
+
+	/// Livraisons par classe
+	measure 'Livraisons par classe' = IF(NOT ISBLANK(SELECTEDVALUE(fact_orders[Classe de retard])),[Livraisons évaluables])
+		formatString: #,##0
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 05c5af4e-bbf8-474f-9a08-eae5814fee78
+
+	/// Avis par classe
+	measure 'Avis par classe' = IF(NOT ISBLANK(SELECTEDVALUE(fact_orders[Classe de retard])),[Avis])
+		formatString: #,##0
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: d4883485-8262-42f1-b556-567bc5500579
+
+	/// Mécontentement par classe
+	measure 'Mécontentement par classe' = IF(NOT ISBLANK(SELECTEDVALUE(fact_orders[Classe de retard])),[Taux de mécontentement])
+		formatString: 0.0%
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 1b225d21-e570-4864-8674-a0580ff6f445
+
+	/// Teinte retard
+	measure 'Teinte retard' = SWITCH(SELECTEDVALUE(fact_orders[Classe de retard]),"À temps","#5646AD","1 à 3 j","#8170DB","4 à 7 j","#A678B9","#F4A62A","#6A5ACD")
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 98c74825-448f-45e6-a9f1-1191e393263b
+
+	/// Limites administratives IBGE, Malhas v3. CA relatif au premier État dans la sélection.
+	measure 'Brésil par État' =
+			VAR Ventes=ADDCOLUMNS(ALL(dim_geography[state]),"@montant",CALCULATE([CA]))
+			VAR Limite=MAXX(Ventes,[@montant])
+			VAR Carte=CONCATENATEX(Ventes,
+			VAR Valeur=[@montant]
+			VAR Ratio=SQRT(DIVIDE(Valeur,Limite,0))
+			VAR Teinte=SWITCH(TRUE(),ISBLANK(Valeur),"efeff5",Ratio<0.14,"e5e0fb",Ratio<0.28,"d0c8f6",Ratio<0.43,"b6abed",Ratio<0.57,"9789e0",Ratio<0.71,"7666ce",Ratio<0.86,"5647af","2d2b55")
+			VAR Contour=SWITCH(dim_geography[state],"RO","M112,184 119,186 122,189 130,189 133,191 136,189 140,180 142,177 139,172 139,170 141,167 140,165 135,164 124,164 125,158 124,151 125,150 124,147 125,146 125,143 123,141 120,143 111,134 104,134 102,137 101,137 101,140 99,141 99,143 92,144 89,148 87,147 83,150 80,148 76,148 75,150 72,152 84,152 86,151 86,151 87,156 86,159 87,164 86,165 90,174 95,176 96,178 103,179 107,181 109,180 112,184Z",
+			"AC","M74,153 54,144 39,132 14,130 2,125 3,127 0,128 0,130 3,132 2,133 5,137 10,143 11,145 8,148 17,149 18,152 18,154 28,154 35,148 34,164 37,165 41,163 46,163 55,165 60,160 63,161 74,153Z",
+			"AM","M159,127 156,123 156,120 157,119 176,77 179,74 173,76 173,74 169,72 160,68 160,65 158,66 157,65 151,57 151,51 140,51 136,60 137,61 133,63 131,59 128,59 125,62 124,67 125,70 121,68 120,65 115,62 117,60 118,57 115,50 115,43 112,38 113,35 106,32 99,35 99,37 97,40 96,39 92,42 88,43 88,44 87,45 85,48 84,44 77,47 71,42 69,42 69,37 67,35 66,32 61,36 59,34 58,35 58,37 42,37 42,43 48,44 49,48 47,48 45,47 40,48 39,56 44,59 44,61 46,65 40,97 38,98 37,96 32,96 31,98 21,99 11,106 10,111 7,115 9,118 4,122 2,125 14,130 39,132 54,144 72,152 75,150 76,148 80,148 83,150 87,147 89,148 92,144 99,143 99,141 101,140 101,137 102,137 104,134 111,134 120,143 123,141 124,142 156,142 157,141 156,141 157,135 156,132 159,127Z",
+			"RR","M98,19 98,23 100,28 99,29 106,29 106,32 113,35 112,38 115,43 115,50 118,57 117,60 115,62 120,65 121,68 125,70 124,67 125,62 128,59 131,59 133,63 137,61 136,60 140,51 151,51 151,41 147,40 143,36 143,31 140,27 142,20 141,18 145,15 143,10 138,9 140,3 139,2 133,2 134,4 130,9 127,9 124,11 119,13 116,12 113,14 113,17 110,18 108,14 105,16 103,14 100,15 98,13 94,13 92,11 92,12 98,19Z",
+			"PA","M252,107 264,100 273,85 273,81 277,76 278,72 277,71 278,70 279,65 278,65 278,63 275,64 275,63 274,64 274,62 272,63 272,61 271,63 269,61 268,62 265,60 265,61 264,60 264,61 264,60 261,60 256,63 255,62 256,56 246,56 246,53 243,52 245,51 238,51 240,49 238,47 236,48 234,52 228,55 223,62 223,65 219,66 216,65 215,60 211,55 208,50 209,47 206,45 206,42 199,39 196,36 193,36 192,32 190,28 186,30 181,29 179,31 180,33 181,35 180,36 167,34 164,37 160,37 160,39 157,38 155,39 155,41 151,42 151,57 156,64 158,66 160,65 160,68 169,72 173,74 173,76 179,74 176,77 155,122 164,136 164,142 168,143 172,148 238,152 240,147 244,142 248,136 248,132 246,129 248,126 248,123 253,121 254,119 256,117 256,116 257,115 257,111 259,110 256,108 252,107Z",
+			"AP","M233,33 229,19 229,15 227,11 224,9 223,13 216,23 214,29 211,32 202,30 198,32 191,30 193,36 196,36 199,39 206,42 206,45 209,47 208,50 211,55 215,60 216,65 219,66 223,65 223,62 228,55 234,52 236,48 241,44 241,37 236,36 233,33Z",
+			"TO","M266,118 264,109 256,106 252,107 256,108 259,110 257,111 257,115 256,116 256,117 254,119 253,121 248,123 248,126 246,129 248,132 247,138 240,147 234,161 233,169 234,182 235,183 236,180 239,178 237,182 246,187 248,183 249,182 250,184 251,182 254,185 254,187 255,185 255,187 259,186 258,187 262,187 263,189 264,185 266,187 272,184 275,184 276,182 276,184 279,183 277,184 278,179 276,177 276,174 276,170 279,170 276,169 274,167 279,160 283,157 283,156 281,158 280,156 277,156 274,151 275,150 274,148 269,145 272,138 275,137 275,135 274,133 270,135 264,128 265,127 263,126 265,124 266,118Z",
+			"MA","M264,100 252,107 256,106 264,109 266,116 265,124 263,126 265,127 264,128 270,135 274,133 275,134 275,137 272,138 269,145 271,145 275,150 274,151 276,155 281,157 282,149 280,143 285,131 293,128 299,122 302,121 305,122 311,120 312,117 309,113 309,110 312,106 310,96 315,88 318,88 320,86 322,84 322,81 315,81 307,77 303,79 304,77 303,77 299,82 297,82 300,78 297,79 296,83 295,84 293,84 293,82 296,77 295,75 293,77 295,74 295,72 292,71 294,70 291,70 291,68 290,70 288,69 287,70 287,67 285,69 285,67 282,66 281,65 280,66 280,65 278,67 278,70 277,71 278,72 277,76 273,81 273,85 271,88 269,93 264,100Z",
+			"PI","M321,147 335,134 333,129 335,128 336,122 333,121 331,114 331,106 328,103 329,96 326,87 327,84 322,82 322,84 320,86 318,88 315,88 310,96 312,106 309,110 309,113 312,117 311,120 305,122 302,121 299,122 293,128 285,131 280,143 282,149 280,157 281,158 284,155 286,160 291,163 294,160 297,159 298,160 303,155 302,149 306,147 312,150 317,147 321,147Z",
+			"CE","M341,83 327,83 327,85 326,87 329,96 328,103 331,106 331,114 333,121 336,122 335,127 343,127 350,132 355,127 352,124 354,122 354,117 358,113 364,103 367,102 355,91 341,83Z",
+			"RN","M375,118 377,117 378,118 380,119 390,119 387,109 385,106 373,105 367,102 364,103 358,113 354,117 359,119 363,116 368,114 365,121 367,121 368,122 372,121 373,123 376,120 375,118Z",
+			"PB","M359,132 367,127 370,128 366,133 370,137 376,132 383,131 387,128 392,129 390,119 380,119 377,117 375,118 376,120 373,123 372,121 368,122 367,121 365,121 368,114 363,116 359,119 354,118 354,122 352,123 354,127 353,130 354,132 356,131 359,132Z",
+			"PE","M326,141 329,141 331,144 333,146 332,148 334,149 336,148 337,145 340,145 341,142 346,139 354,144 355,143 358,147 362,142 370,148 374,147 380,143 385,142 388,143 392,134 392,129 387,128 383,131 376,132 370,137 366,133 370,129 367,127 359,132 356,131 354,132 353,130 349,133 343,127 335,127 333,129 334,132 334,135 326,141Z",
+			"AL","M362,142 358,148 369,153 376,159 388,143 385,142 380,143 376,146 371,148 362,142Z",
+			"SE","M376,159 361,149 359,150 363,157 362,161 358,162 362,169 367,168 371,161 376,159Z",
+			"BA","M346,139 341,142 340,145 337,145 336,148 334,149 332,148 333,146 329,141 326,141 321,146 317,147 312,150 310,148 305,147 302,149 303,152 303,155 299,160 294,160 291,163 286,160 284,155 282,159 279,160 274,168 279,170 276,170 276,174 276,177 278,179 277,184 279,183 277,187 279,187 278,188 278,190 277,193 281,198 279,207 294,197 300,197 302,197 301,201 305,202 308,201 317,205 322,205 326,209 327,211 332,210 338,212 341,215 338,220 337,220 337,223 335,223 334,228 338,231 338,234 343,237 349,231 348,226 351,212 349,201 351,186 357,183 367,168 362,169 358,163 358,161 362,161 363,157 362,154 360,153 360,149 358,148 357,144 348,141 346,139Z",
+			"MG","M267,234 260,239 257,237 251,237 246,240 245,239 237,241 232,247 232,249 231,249 230,255 235,252 247,254 247,257 250,256 251,258 252,256 258,254 259,255 260,254 261,255 261,254 265,254 268,256 267,258 269,261 268,263 270,268 272,268 275,269 273,272 274,274 273,275 274,275 273,277 275,279 277,283 281,283 283,280 286,281 302,275 307,274 309,275 317,271 316,270 318,264 321,262 321,258 322,256 326,256 330,249 330,245 328,243 331,242 328,237 332,235 331,234 335,233 338,234 338,231 334,228 334,225 335,223 337,223 337,220 338,220 341,215 338,212 333,211 327,211 326,209 322,205 317,205 308,201 305,202 301,201 302,197 300,197 294,197 279,207 280,204 277,203 275,201 275,205 271,205 272,208 271,210 272,213 267,214 265,219 269,224 265,229 267,230 266,232 267,234Z",
+			"ES","M330,249 326,256 322,256 321,262 323,265 330,267 332,263 336,259 339,252 342,250 343,237 336,233 331,234 332,235 329,236 328,238 330,239 331,242 328,243 330,245 330,249Z",
+			"RJ","M294,283 291,286 293,288 295,287 293,286 293,285 297,283 297,284 301,283 307,284 308,283 308,281 310,281 309,284 320,283 320,280 323,277 330,274 329,269 330,267 323,265 321,262 318,264 316,270 317,271 309,275 307,274 302,275 292,278 294,280 298,281 294,283Z",
+			"SP","M273,272 275,269 272,268 270,268 268,263 269,261 267,258 268,256 265,254 261,254 261,255 260,254 259,255 258,254 252,256 251,258 250,256 247,257 247,254 235,252 227,258 216,275 209,280 218,281 219,279 227,281 232,284 239,283 244,287 244,292 247,297 247,301 254,301 254,305 258,304 259,307 263,303 273,295 282,292 286,292 286,290 291,287 293,288 291,286 292,284 297,282 298,281 294,280 292,278 286,281 283,280 281,283 277,283 275,279 273,277 274,275 273,275 274,274 273,272Z",
+			"PR","M254,301 247,301 247,297 244,292 244,287 239,283 232,284 227,281 220,279 218,281 211,280 205,283 202,288 200,288 199,293 197,296 197,298 196,306 194,309 196,311 199,309 202,311 202,314 204,317 225,320 226,321 228,320 228,317 231,317 234,314 236,315 241,314 244,316 248,314 254,314 259,307 258,304 254,305 254,301Z",
+			"SC","M225,320 204,317 203,323 202,326 206,325 207,326 210,325 213,327 217,327 229,333 234,338 243,339 243,340 241,341 240,346 239,346 239,347 240,348 239,347 240,346 243,347 253,339 256,328 254,327 255,325 253,321 255,316 254,314 248,314 244,316 241,314 236,315 234,314 231,317 228,317 228,320 226,321 225,320Z",
+			"RS","M194,369 203,375 204,378 208,381 212,378 214,375 213,382 212,383 209,382 208,384 205,387 205,391 206,391 214,385 219,376 217,372 220,371 221,367 224,367 224,366 226,365 226,360 229,358 227,356 227,355 231,358 234,356 234,359 233,358 233,361 228,365 228,369 226,369 223,372 219,372 219,375 232,366 237,359 243,347 240,346 239,347 240,348 239,347 243,339 234,338 229,333 217,327 213,327 210,325 207,326 206,325 201,326 197,328 192,329 189,333 182,336 183,338 181,338 164,356 168,357 169,355 171,355 180,362 180,365 184,362 188,367 194,369Z",
+			"MS","M209,234 200,233 203,231 203,227 199,230 197,231 195,229 189,231 180,226 173,227 169,232 166,233 162,230 165,236 164,236 163,244 159,252 161,254 158,256 162,263 160,275 172,277 176,275 178,277 182,277 184,281 186,294 189,294 193,292 197,295 198,294 200,288 202,288 205,283 215,276 224,263 224,260 230,255 231,249 229,247 215,241 211,240 210,240 212,238 209,237 209,234Z",
+			"MT","M238,152 172,148 168,143 164,142 164,136 159,128 156,132 157,135 156,141 157,141 156,142 124,142 125,143 125,146 124,147 125,150 124,151 125,158 124,164 135,164 140,165 141,167 139,170 139,172 142,177 140,180 136,189 133,191 135,192 136,194 135,197 137,200 138,205 134,205 138,209 138,217 157,217 155,223 156,226 160,229 161,228 166,233 169,232 173,227 180,226 189,231 195,229 197,231 199,230 203,227 203,231 200,233 209,234 208,231 208,227 210,223 214,219 213,217 217,213 221,212 225,205 229,203 232,195 231,191 235,183 233,180 233,169 234,161 238,152Z",
+			"GO","M257,214 258,209 265,209 267,210 267,214 272,213 271,210 272,208 271,205 275,205 275,201 277,203 280,203 281,198 277,193 278,190 278,188 279,187 277,187 279,183 276,184 276,182 275,184 272,184 266,187 264,185 263,189 262,187 258,187 259,186 255,187 255,185 254,187 254,185 251,182 250,184 249,182 248,183 246,187 237,182 239,178 237,179 231,191 232,195 229,203 225,205 221,212 217,213 213,217 214,219 210,223 208,227 209,237 212,238 210,240 232,249 232,247 237,241 245,239 246,240 251,237 257,237 260,239 262,238 267,234 266,232 267,230 265,229 269,224 265,219 267,215 257,214Z",
+			"DF","M257,214 267,215 267,210 258,209 257,214Z","")
+			RETURN "<path fill='%23" & Teinte & "' d='" & Contour & "'/>","",IF(dim_geography[state]="DF",1,0),ASC)
+			RETURN "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='230' height='230' viewBox='-4 -4 405 407'><g stroke='white' stroke-width='1.6'>" & Carte & "</g></svg>"
+		displayFolder: 08 - Tableaux de bord
+		lineageTag: 9ada87b7-3bcc-4ed8-9d34-6ae3e5f3e582
+		dataCategory: ImageUrl
+
+	/// Commandes scorées de la période de test, sans double comptage par article.
+	measure 'ML Commandes analysées' = CALCULATE([Commandes], KEEPFILTERS(fact_orders[cohort] = "test_historique"), KEEPFILTERS(NOT ISBLANK(fact_orders[prediction_score])))
+		formatString: #,##0
+		displayFolder: 09 - Clients à risque
+		lineageTag: a0ca835a-3f0d-5c84-b867-a59f9438f917
+
+	/// Niveaux élevé et critique au seuil de la forêt.
+	measure 'ML Alertes' = CALCULATE([Commandes], KEEPFILTERS(fact_orders[cohort] = "test_historique"), KEEPFILTERS(fact_orders[predicted_class] = 1))
+		formatString: #,##0
+		displayFolder: 09 - Clients à risque
+		lineageTag: aad799d2-0992-579c-a52e-c130a485489f
+
+	/// Commandes de niveau critique.
+	measure 'ML Critiques' = CALCULATE([Commandes], KEEPFILTERS(fact_orders[cohort] = "test_historique"), KEEPFILTERS(fact_orders[risk_level_order] = 4))
+		formatString: #,##0
+		displayFolder: 09 - Clients à risque
+		lineageTag: 7d91affd-beba-5b68-b605-5015939994a5
+
+	/// Commandes sans avis à la livraison.
+	measure 'ML Prévention' = CALCULATE([Commandes], KEEPFILTERS(fact_orders[cohort] = "test_historique"), KEEPFILTERS(fact_orders[followup_queue] = "Prévention"))
+		formatString: #,##0
+		displayFolder: 09 - Clients à risque
+		lineageTag: d76ec57d-4d9c-5ccd-a621-4bb9eeb1e83d
+
+	/// Avis de 1 ou 2 déjà disponible à la livraison.
+	measure 'ML Réclamations' = CALCULATE([Commandes], KEEPFILTERS(fact_orders[cohort] = "test_historique"), KEEPFILTERS(fact_orders[followup_queue] = "Réclamation"))
+		formatString: #,##0
+		displayFolder: 09 - Clients à risque
+		lineageTag: 77bb48b6-e741-5324-922e-a1faeebf7f8a
+
+	/// ML À contacter
+	measure 'ML À contacter' = CALCULATE([ML Alertes],KEEPFILTERS(fact_orders[followup_queue]="Prévention"))
+		formatString: #,##0
+		displayFolder: 09 - Clients à risque
+		lineageTag: 26b7882d-7035-52b7-a18a-c6eaa5ed113c
+
+	/// ML Critiques sans avis
+	measure 'ML Critiques sans avis' = CALCULATE([ML Critiques],KEEPFILTERS(fact_orders[followup_queue]="Prévention"))
+		formatString: #,##0
+		displayFolder: 09 - Clients à risque
+		lineageTag: 1e5ff16a-a45b-5c07-8eae-4c2aedbd4a47
+
+	/// ML Part des alertes
+	measure 'ML Part des alertes' = DIVIDE([ML Alertes],[ML Commandes analysées])
+		formatString: 0.00%
+		displayFolder: 09 - Clients à risque
+		lineageTag: 859d5248-8dfd-5bdb-ab40-af1a0bd8e6b8
+
+	/// ML Score moyen
+	measure 'ML Score moyen' = VAR Liste = VALUES(fact_sales[order_id]) RETURN IF(ISFILTERED(dim_product) || ISFILTERED(dim_seller),CALCULATE(AVERAGE(fact_orders[prediction_score]), KEEPFILTERS(fact_orders[cohort]="test_historique"), KEEPFILTERS(TREATAS(Liste,fact_orders[order_id]))),CALCULATE(AVERAGE(fact_orders[prediction_score]),KEEPFILTERS(fact_orders[cohort]="test_historique")))
+		formatString: 0.00%
+		displayFolder: 09 - Clients à risque
+		lineageTag: eb97b312-f525-531c-a212-27fd5ac7721d
+
+	/// ML Distribution
+	measure 'ML Distribution' = IF([ML Commandes analysées]>0,[ML Commandes analysées])
+		formatString: #,##0
+		displayFolder: 09 - Clients à risque
+		lineageTag: b1146fbb-2fb6-5895-842f-ac0895414798
+
+	/// ML Score ligne
+	measure 'ML Score ligne' = IF(HASONEVALUE(fact_orders[Commande ML]) && [ML Commandes analysées]>0, MAX(fact_orders[prediction_score]))
+		formatString: 0.00%
+		displayFolder: 09 - Clients à risque
+		lineageTag: 733edeb6-7c56-5536-8ef1-e650fbb9f3a1
+
+	/// ML Couleur
+	measure 'ML Couleur' = SWITCH(SELECTEDVALUE(fact_orders[risk_level_order]),4,"#B14D3E",3,"#99560A",2,"#6953AB","#585572")
+		displayFolder: 09 - Clients à risque
+		lineageTag: 4ac93c4c-4c8b-5091-a02d-4ab1ee324288
+
+	/// ML Suivi
+	measure 'ML Suivi' = VAR N = [ML Commandes analysées] RETURN IF(N = 0,"Aucune commande évaluée pour cette sélection", FORMAT(COALESCE([ML À contacter],0),"#,##0","fr-FR") & " alertes sans avis à la livraison, dont " & FORMAT(COALESCE([ML Critiques sans avis],0),"#,##0","fr-FR") & " critiques.    " & FORMAT(COALESCE([ML Réclamations],0),"#,##0","fr-FR") & " réclamations déjà reçues à traiter séparément.")
+		displayFolder: 09 - Clients à risque
+		lineageTag: 32d88156-76dd-5aee-82e6-544d05a247b7
+
+	/// ML Carte Volume
+	measure 'ML Carte Volume' = FORMAT(COALESCE([ML Commandes analysées],0),"#,##0","fr-FR")
+		displayFolder: 09 - Clients à risque
+		lineageTag: e205b950-ac53-5dff-96fc-323fdda9c258
+
+	/// ML Carte Risque
+	measure 'ML Carte Risque' = FORMAT(COALESCE([ML Alertes],0),"#,##0","fr-FR")
+		displayFolder: 09 - Clients à risque
+		lineageTag: fb6bede9-0deb-5a87-9afd-3382819ac902
+
+	/// ML Carte Priorité
+	measure 'ML Carte Priorité' = FORMAT(COALESCE([ML Critiques],0),"#,##0","fr-FR")
+		displayFolder: 09 - Clients à risque
+		lineageTag: 24a9d2d3-3c8c-53c1-94e0-547cc11d209a
+
+	/// ML Carte Contacter
+	measure 'ML Carte Contacter' = FORMAT(COALESCE([ML À contacter],0),"#,##0","fr-FR")
+		displayFolder: 09 - Clients à risque
+		lineageTag: dbcef4c8-d709-5094-9555-5a91259e3770
+
+	/// ML Carte Plaintes
+	measure 'ML Carte Plaintes' = FORMAT(COALESCE([ML Réclamations],0),"#,##0","fr-FR")
+		displayFolder: 09 - Clients à risque
+		lineageTag: ae5b1e33-c8b1-5481-bf5a-83203df9eab3
+
+	/// ML Carte Sans avis
+	measure 'ML Carte Sans avis' = FORMAT(COALESCE([ML Prévention],0),"#,##0","fr-FR")
+		displayFolder: 09 - Clients à risque
+		lineageTag: b53f6075-3dd6-5d27-8fd7-6af080dad4a3
+
+	/// ML Carte Part
+	measure 'ML Carte Part' = IF(ISBLANK([ML Part des alertes]),"—",FORMAT([ML Part des alertes],"0.00%","fr-FR"))
+		displayFolder: 09 - Clients à risque
+		lineageTag: 1516fa9e-96e7-535b-8c2c-598f0ea2754d
+
+	/// ML Carte Score
+	measure 'ML Carte Score' = IF(ISBLANK([ML Score moyen]),"—",FORMAT([ML Score moyen],"0.00%","fr-FR"))
+		displayFolder: 09 - Clients à risque
+		lineageTag: f9a9f637-9fc4-5d55-909f-e347f66a43bf
+
+	/// ML Carte Prévention
+	measure 'ML Carte Prévention' = FORMAT(COALESCE([ML À contacter],0),"#,##0","fr-FR") & " sans avis à la livraison"
+		displayFolder: 09 - Clients à risque
+		lineageTag: b6f5b145-89e8-5ed1-932f-0dc5175541cd
+
+	/// ML Carte Critiques
+	measure 'ML Carte Critiques' = FORMAT(COALESCE([ML Critiques sans avis],0),"#,##0","fr-FR") & " sans avis à la livraison"
+		displayFolder: 09 - Clients à risque
+		lineageTag: d7e35d74-1ab9-5bc9-bd1a-cf29e5eb507f
+
+	/// ML Détail
+	measure 'ML Détail' = IF([ML Commandes analysées]>0,SELECTEDVALUE(fact_orders[recommended_action]))
+		displayFolder: 09 - Clients à risque
+		lineageTag: 28e4f372-97f7-5206-980f-1765f00595e5
+
+	/// ML Liste prévention
+	measure 'ML Liste prévention' = "Prévention   •   " & FORMAT(COALESCE([ML À contacter],0),"#,##0","fr-FR") & " alertes sans avis à la livraison"
+		displayFolder: 09 - Clients à risque
+		lineageTag: 7856f5c8-4ecf-5edb-bdaa-1812e573985e
+
+	/// ML Liste réclamations
+	measure 'ML Liste réclamations' = "Réclamations   •   " & FORMAT(COALESCE([ML Réclamations],0),"#,##0","fr-FR") & " notes de 1 ou 2 déjà reçues"
+		displayFolder: 09 - Clients à risque
+		lineageTag: a45983c0-e74c-5d5b-b755-64b9bbe83b93
+
+	column Support
+		isHidden
+		formatString: 0
+		lineageTag: 3b3b3089-c9fe-4493-bc77-ee0e1872ae12
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Support]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Mesures = calculated
+		mode: import
+		source = ROW("Support", 0)
+
+	annotation PBI_Id = 5c893d42de9a4c7a9ad2812cd8c0c621
+
